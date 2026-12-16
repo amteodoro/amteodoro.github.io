@@ -24,7 +24,7 @@
     --bg-deep:   #f2f2f2;
     --ink:       #0e0d0a;
     --ink-soft:  #1a1a1a;
-    --muted:     #666666;
+    --muted:     #545454;
     --dim:       rgba(0, 0, 0, 0.14);
     --dim-2:     rgba(0, 0, 0, 0.06);
     --dim-3:     rgba(0, 0, 0, 0.04);
@@ -56,7 +56,7 @@
     --bg-deep:   #1a1a1a;
     --ink:       #f2f2f2;
     --ink-soft:  #d6d6d6;
-    --muted:     #8f8f8f; /* 6.1:1 on --bg, 5.4:1 on --bg-deep (was 3.9:1) */
+    --muted:     #a8a8a8; /* 8.4:1 on --bg, 7.3:1 on --bg-deep */
     --dim:       rgba(242, 242, 242, 0.16);
     --dim-2:     rgba(242, 242, 242, 0.07);
     --dim-3:     rgba(242, 242, 242, 0.05);
@@ -66,30 +66,6 @@
     --grain-opacity: 0.05;
   }
 
-  /* ===== SPEC RED — Bone & Ink + vermillion ===== */
-  body[data-palette="red"] {
-    --accent:    #d62839; /* white text on it: 5.0:1 (was 4.2:1) */
-    --accent-fg: #ffffff;
-  }
-
-  /* ===== SIGNAL CYAN — Bone & Ink + electric cyan ===== */
-  body[data-palette="cyan"] {
-    --accent:    #00b8d4;
-    --accent-fg: #000000;
-    --accent-text: #007a8c; /* bright cyan as text on bone is 2.3:1; this is 4.8:1 */
-  }
-
-  /* ===== Accent palettes — broadcast the accent beyond tiny dots ===== */
-  body[data-palette="red"]  ::selection,
-  body[data-palette="cyan"] ::selection { background: var(--accent); color: var(--accent-fg); }
-  @media (hover: hover) {
-  body[data-palette="red"]  .sug:hover,
-  body[data-palette="cyan"] .sug:hover { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
-  }
-  body[data-palette="red"]  .proj-head .badge,
-  body[data-palette="cyan"] .proj-head .badge { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
-  body[data-palette="red"]  .spec-photo,
-  body[data-palette="cyan"] .spec-photo { box-shadow: inset 0 0 0 4px var(--accent); }
 
   /* ===== accessibility ===== */
   :focus-visible {
@@ -106,7 +82,7 @@
     padding: 10px 18px;
     font-family: var(--mono);
     font-size: 12px;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.07em;
     text-transform: uppercase;
   }
   .skip-link:focus {
@@ -165,7 +141,7 @@
     z-index: 50;
     display: flex; align-items: stretch;
     font-family: var(--mono);
-    font-size: 10.5px;
+    font-size: 12px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
@@ -185,17 +161,19 @@
     .topbar-cell.hide-md { display: none; }
   }
   @media (max-width: 760px) {
-    .topbar-cell.hide-sm { display: none; }
+    .topbar-cell.hide-sm, .topbar-cell .hide-sm { display: none; }
     .theme-btn .theme-name { display: none; }
     body[data-view="dossier"] .topbar-status { display: none; }
   }
   .topbar-cell:first-child { padding-left: 0; }
-  .topbar-cell:last-child { border-right: none; margin-left: auto; padding-right: 0; }
+  .topbar-cell:last-child { border-right: none; padding-right: 0; }
+  .topbar-mail { margin-left: auto; }
+  @media (max-width: 760px) { .pal-cell { margin-left: auto; } }
   .topbar-cell .label { color: var(--muted); }
   .topbar-cell .val { color: var(--ink); font-weight: 500; }
   .topbar-who { gap: 12px; }
   a.topbar-cell.topbar-mail {
-    text-decoration: none; color: var(--ink); font-weight: 700; letter-spacing: 0.14em;
+    text-decoration: none; color: var(--ink); font-weight: 700; letter-spacing: 0.07em;
     padding: 0 16px; border-left: 1px solid var(--dim);
   }
   @media (hover: hover) { a.topbar-cell.topbar-mail:hover { background: var(--accent); color: var(--accent-fg); } }
@@ -203,7 +181,7 @@
   .pal-cell { padding: 0 !important; }
   .theme-btn {
     appearance: none; background: none; border: 0; cursor: pointer;
-    font: inherit; color: var(--ink); letter-spacing: 0.12em; text-transform: uppercase;
+    font: inherit; color: var(--ink); letter-spacing: 0.07em; text-transform: uppercase;
     min-width: 44px; height: var(--topbar-h); padding: 0 14px;
     display: inline-flex; align-items: center; gap: 8px;
   }
@@ -222,7 +200,7 @@
   .topbar-tab {
     appearance: none; background: none; border: none;
     font: inherit; color: var(--muted);
-    text-transform: uppercase; letter-spacing: 0.12em;
+    text-transform: uppercase; letter-spacing: 0.07em;
     padding: 0 18px;
     cursor: pointer;
     display: flex; align-items: center; gap: 8px;
@@ -326,7 +304,7 @@
     margin: 0;
   }
   .sec-meta {
-    font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+    font-size: 12px; letter-spacing: 0.07em; text-transform: uppercase;
     color: var(--muted);
     display: grid; grid-template-columns: auto auto; gap: 4px 14px;
     align-self: end; justify-content: end;
@@ -402,11 +380,10 @@
   }
   /* very small phones: keep Email / CV / LinkedIn in the first screen */
   @media (max-width: 400px) {
-    .hero-tag { font-size: 11px; gap: 0 14px; }
+    .hero-tag { font-size: 12px; gap: 0 14px; }
     .hero-blurb { margin-top: 16px; font-size: 16.5px; }
     .hero-avail { margin-top: 14px; }
-    .hero-ctas { margin-top: 18px; gap: 10px; }
-    .hero-ctas .btn { padding: 12px 14px; font-size: 11px; }
+    .hero-ctas { margin-top: 18px; }
   }
   .hero-avail {
     margin: 18px 0 0;
@@ -437,13 +414,22 @@
     margin-top: 24px;
     display: flex; gap: 14px; flex-wrap: wrap;
   }
+  /* Phones: the three buttons share one row instead of LinkedIn wrapping alone */
+  @media (max-width: 480px) {
+    .hero-ctas { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 10px; }
+    .hero-ctas .btn { padding: 12px 10px; font-size: 11px; letter-spacing: 0.04em; gap: 6px; white-space: nowrap; box-shadow: 3px 3px 0 var(--ink); }
+  }
+  @media (max-width: 359px) {
+    .hero-ctas { grid-template-columns: 1fr 1fr; }
+    .hero-ctas .btn--primary { grid-column: 1 / -1; justify-content: center; }
+  }
 
   .btn {
     appearance: none; border: var(--rule-bold) solid var(--ink);
     background: var(--bg); color: var(--ink);
     padding: 14px 22px;
     font-family: var(--mono); font-size: 12px; font-weight: 700;
-    letter-spacing: 0.14em; text-transform: uppercase;
+    letter-spacing: 0.07em; text-transform: uppercase;
     text-decoration: none;
     display: inline-flex; align-items: center; gap: 12px;
     cursor: pointer;
@@ -492,7 +478,7 @@
   .spec-cap {
     position: absolute; left: 0; bottom: 0; z-index: 1; pointer-events: none;
     background: var(--ink); color: var(--bg);
-    font-size: 10.5px; font-weight: 500; letter-spacing: 0.12em;
+    font-size: 12px; font-weight: 500; letter-spacing: 0.07em;
     padding: 6px 10px; max-width: 100%; line-height: 1.5;
     font-feature-settings: "tnum" 1;
   }
@@ -515,10 +501,10 @@
   .spec-field {
     padding: 10px 14px;
     border-top: 1px solid var(--dim);
-    font-size: 11px;
+    font-size: 12px;
     display: flex; align-items: baseline; gap: 6px;
   }
-  .spec-field.k { background: var(--bg-deep); color: var(--muted); letter-spacing: 0.12em; text-transform: uppercase; font-weight: 500; }
+  .spec-field.k { background: var(--bg-deep); color: var(--muted); letter-spacing: 0.07em; text-transform: uppercase; font-weight: 500; }
   .spec-field.v { font-weight: 500; }
 
   /* sparkline removed — table is cleaner without per-row decoration */
@@ -591,7 +577,7 @@
     width: 100px; text-align: right;
     font-feature-settings: "tnum" 1;
   }
-  .exp-year .end { color: var(--muted); font-size: 11px; display: block; margin-top: 2px; letter-spacing: 0.1em; }
+  .exp-year .end { color: var(--muted); font-size: 12px; display: block; margin-top: 2px; letter-spacing: 0.06em; }
 
   .exp-role {
     font-family: var(--display); font-weight: 600;
@@ -600,7 +586,7 @@
   }
   .exp-org {
     margin-top: 6px;
-    font-size: 11px; letter-spacing: 0.14em;
+    font-size: 12px; letter-spacing: 0.07em;
     text-transform: uppercase; color: var(--muted);
   }
   .exp-desc {
@@ -625,14 +611,14 @@
     font-size: clamp(34px, 3.4vw, 48px); line-height: 1; letter-spacing: -0.03em;
     font-feature-settings: "tnum" 1;
   }
-  .exp-stat dt { font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); max-width: 22ch; line-height: 1.4; }
+  .exp-stat dt { font-size: 12px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); max-width: 22ch; line-height: 1.4; }
   @media (min-width: 1101px) {
     .exp-row { grid-template-columns: minmax(0, 1fr) 230px; column-gap: 56px; }
     .exp-stats { flex-direction: column; gap: 28px; padding: 4px 0 0 24px; border-left: var(--rule-bold) solid var(--ink); align-self: start; }
   }
   .exp-year .tag {
     display: block; margin-top: 8px;
-    font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: 0.14em;
+    font-family: var(--mono); font-size: 12px; font-weight: 500; letter-spacing: 0.07em;
     text-transform: uppercase; color: var(--muted);
   }
 
@@ -673,10 +659,10 @@
     font-family: var(--display); font-weight: 700; font-size: 22px; line-height: 1.02;
     letter-spacing: -0.03em; text-transform: uppercase;
   }
-  .proj-tab-sub { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+  .proj-tab-sub { font-size: 12px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); }
   .proj-tab[aria-selected="true"] .proj-tab-sub { color: inherit; opacity: .8; }
-  .proj-tab-badge { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; border: 1px solid currentColor; padding: 3px 8px; }
-  .proj-index-hint { margin: 14px 0 0; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .proj-tab-badge { font-size: 12px; letter-spacing: 0.07em; text-transform: uppercase; border: 1px solid currentColor; padding: 3px 8px; }
+  .proj-index-hint { margin: 14px 0 0; font-size: 12px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); }
   .proj {
     border: var(--rule-bold) solid var(--ink);
     background: var(--bg);
@@ -700,7 +686,7 @@
     .proj-tab { grid-template-columns: minmax(0, 1fr); gap: 4px; min-height: 72px; padding: 12px 14px; align-content: start; }
     .proj-tab-n, .proj-tab-badge { display: none; }
     .proj-tab-title { font-size: 17px; }
-    .proj-tab-sub { font-size: 11px; letter-spacing: 0.1em; }
+    .proj-tab-sub { font-size: 12px; letter-spacing: 0.06em; }
     .proj-tab[aria-selected="true"] { box-shadow: 4px 4px 0 var(--ink); transform: translate(-2px, -2px); }
   }
 
@@ -708,13 +694,13 @@
     background: var(--ink); color: var(--bg);
     padding: 10px 16px;
     display: flex; justify-content: space-between; align-items: center;
-    font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+    font-size: 12px; letter-spacing: 0.07em; text-transform: uppercase;
     white-space: nowrap;
     gap: 10px;
   }
   .proj-head .id { font-weight: 700; }
   .proj-head .badge {
-    border: 1px solid var(--bg); padding: 2px 8px; font-size: 11px;
+    border: 1px solid var(--bg); padding: 2px 8px; font-size: 12px;
   }
 
   .proj-body { padding: 26px 28px 28px; display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 32px; align-items: start; flex: 1; }
@@ -743,9 +729,9 @@
     margin-top: 18px; padding-top: 14px;
     display: grid; grid-template-columns: 110px 1fr;
     row-gap: 6px;
-    font-size: 11px; letter-spacing: 0.06em;
+    font-size: 12px; letter-spacing: 0.06em;
   }
-  .proj-specs dt { color: var(--muted); text-transform: uppercase; letter-spacing: 0.14em; }
+  .proj-specs dt { color: var(--muted); text-transform: uppercase; letter-spacing: 0.07em; }
   .proj-specs dd { margin: 0; color: var(--ink); font-weight: 500; }
   .stack {
     display: flex; gap: 6px; flex-wrap: wrap;
@@ -753,7 +739,7 @@
   }
   .stack .chip {
     border: 1.25px solid var(--ink); padding: 3px 8px;
-    font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+    font-size: 12px; letter-spacing: 0.07em; text-transform: uppercase;
     font-weight: 600;
     white-space: nowrap;
   }
@@ -762,7 +748,7 @@
     margin-top: 20px;
     display: flex; gap: 10px; flex-wrap: wrap;
   }
-  .proj-actions .btn { padding: 10px 16px; min-height: 44px; font-size: 11px; box-shadow: 3px 3px 0 var(--ink); }
+  .proj-actions .btn { padding: 10px 16px; min-height: 44px; font-size: 12px; box-shadow: 3px 3px 0 var(--ink); }
   @media (hover: hover) { .proj-actions .btn:hover { box-shadow: 1px 1px 0 var(--ink); } }
 
   .proj-schematic {
@@ -781,7 +767,7 @@
   @media (max-width: 720px) {
     .sch-wrap.can-scroll .sch-hint {
       display: block; position: absolute; right: 8px; top: 8px; z-index: 2; pointer-events: none;
-      font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+      font-size: 12px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase;
       background: var(--ink); color: var(--bg); padding: 4px 8px;
       transition: opacity .2s ease;
     }
@@ -797,17 +783,17 @@
   /* ============ PUBLICATIONS ============ */
   .pubs-head {
     display: grid;
-    grid-template-columns: 80px 1fr 260px 90px;
+    grid-template-columns: 1fr 260px 90px;
     gap: 20px;
     padding: 10px 0;
     border-bottom: 1.5px solid var(--ink);
-    font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+    font-size: 12px; letter-spacing: 0.07em; text-transform: uppercase;
     color: var(--muted);
     font-weight: 600;
   }
   .pub {
     display: grid;
-    grid-template-columns: 80px 1fr 260px 90px;
+    grid-template-columns: 1fr 260px 90px;
     gap: 20px;
     padding: 18px 0;
     border-bottom: 1px solid var(--dim);
@@ -823,7 +809,7 @@
     text-wrap: pretty;
   }
   .pub-venue {
-    font-size: 11px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase;
+    font-size: 12px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase;
     text-wrap: pretty;
     line-height: 1.4;
   }
@@ -836,8 +822,7 @@
   }
   @media (max-width: 800px) {
     .pubs-head { display: none; }
-    .pub { grid-template-columns: 60px 1fr; row-gap: 4px; }
-    .pub-venue, .pub-year { grid-column: 2; }
+    .pub { grid-template-columns: 1fr; row-gap: 4px; }
   }
 
   /* ============ SKILLS ============ */
@@ -846,7 +831,7 @@
     display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 20px;
     padding: 18px 0; border-bottom: 1px solid var(--dim); align-items: baseline;
   }
-  .sk-row dt { font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+  .sk-row dt { font-size: 12px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); }
   .sk-row dd { margin: 0; max-width: 58ch; font-family: var(--display); font-size: 17px; line-height: 1.45; text-wrap: pretty; }
   .sk-sep { color: var(--muted); }
   @media (max-width: 720px) {
@@ -895,7 +880,7 @@
     text-decoration: none; color: inherit;
   }
   .ct-row:last-child { border-bottom: none; }
-  .ct-row .k { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .ct-row .k { font-size: 12px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); }
   .ct-row .v { font-weight: 500; letter-spacing: 0.02em; min-width: 0; overflow-wrap: anywhere; }
   .ct-row .arr { text-align: right; font-weight: 700; transform: translateX(-4px); transition: transform .15s; }
   @media (hover: hover) { .ct-row:hover .arr { transform: translateX(0); } }
@@ -911,7 +896,7 @@
     padding: 40px var(--gutter) 56px;
     max-width: var(--maxw); margin: 0 auto;
     display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px;
-    font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+    font-size: 12px; letter-spacing: 0.07em; text-transform: uppercase;
     color: var(--muted);
   }
   .pagefoot .num { font-family: var(--display); color: var(--ink); text-decoration: none; }
@@ -1001,7 +986,7 @@
     background: var(--ink); color: var(--bg);
     padding: 8px 14px;
     display: flex; align-items: center; justify-content: space-between;
-    font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+    font-size: 12px; letter-spacing: 0.07em; text-transform: uppercase;
     border-bottom: 2px solid var(--ink);
     flex-shrink: 0;
     white-space: nowrap;
@@ -1037,8 +1022,8 @@
     appearance: none; border: none; cursor: pointer;
     background: var(--ink); color: var(--bg);
     font-family: var(--mono);
-    font-size: 10.5px; font-weight: 700;
-    letter-spacing: 0.18em; text-transform: uppercase;
+    font-size: 12px; font-weight: 700;
+    letter-spacing: 0.07em; text-transform: uppercase;
     padding: 18px 8px;
     box-shadow: -3px 3px 0 var(--ink);
     display: flex; flex-direction: column; align-items: center; gap: 12px;
@@ -1118,7 +1103,7 @@
   .pipe { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; max-width: 420px; }
   .pipe-step {
     display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; gap: 10px; align-items: center;
-    font-size: 11px; letter-spacing: .14em; color: var(--muted);
+    font-size: 12px; letter-spacing: 0.07em; color: var(--muted);
   }
   .pipe-box { width: 10px; height: 10px; border: 1.5px solid currentColor; }
   .pipe-step.is-active { color: var(--ink); }
@@ -1130,12 +1115,12 @@
     display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px;
     margin: -4px 0 14px; padding-top: 8px; max-width: 920px;
     border-top: 1px dashed var(--dim);
-    font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
+    font-size: 12px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted);
   }
   .msg-meta-stat { text-transform: none; font-feature-settings: "tnum" 1; }
 
   .suggestions { margin-top: 10px; }
-  .suggestions .lbl { font-size: 11px; letter-spacing: 0.12em; color: var(--muted); text-transform: uppercase; margin-bottom: 10px; }
+  .suggestions .lbl { font-size: 12px; letter-spacing: 0.07em; color: var(--muted); text-transform: uppercase; margin-bottom: 10px; }
   .suggestions .row { display: flex; flex-wrap: wrap; gap: 8px; }
   .sug {
     border: 1.25px solid var(--ink); background: var(--bg); color: var(--ink);
@@ -1160,15 +1145,15 @@
   .term-input input::placeholder { color: var(--muted); opacity: 1; }
   .term-input .send {
     appearance: none; background: var(--accent); color: var(--accent-fg); border: none;
-    padding: 8px 14px; min-height: 44px; font-family: var(--mono); font-size: 11px;
-    letter-spacing: 0.14em; text-transform: uppercase; cursor: pointer;
+    padding: 8px 14px; min-height: 44px; font-family: var(--mono); font-size: 12px;
+    letter-spacing: 0.07em; text-transform: uppercase; cursor: pointer;
     font-weight: 700;
   }
   .term-input .send:disabled { opacity: .35; cursor: not-allowed; }
 
   .term-foot {
     padding: 6px clamp(20px, 4vw, 56px) 10px;
-    font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+    font-size: 12px; letter-spacing: 0.07em; text-transform: uppercase;
     color: var(--muted);
     display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 20px;
     flex-shrink: 0;
@@ -1187,14 +1172,13 @@
   (function () {
     var b = document.body, get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
     var h = (location.hash || "").slice(1).toLowerCase();
-    var view = h === "chat" || h === "terminal" ? "terminal" : h === "profile" || h === "dossier" ? "dossier" : get("amt-view");
-    b.dataset.view = view === "terminal" ? "terminal" : "dossier";
+    b.dataset.view = "dossier";
     if (get("amt-side") === "left") b.dataset.side = "left";
     var sess = function (k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } };
-    if (h === "ask" || sess("amt-sidebar") === "open") b.dataset.sidebar = "open";
+    if (h === "ask" || h === "chat" || h === "terminal" || sess("amt-sidebar") === "open") b.dataset.sidebar = "open";
     var pal = get("amt-palette");
     if (!pal && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) pal = "carbon";
-    if (pal) b.dataset.palette = pal;
+    if (pal === "bone" || pal === "carbon") b.dataset.palette = pal;
   })();
 </script>
 
@@ -1203,22 +1187,13 @@
 <!-- ============ STATUS BAR ============ -->
 <header class="topbar" role="banner">
   <div class="topbar-inner">
-    <div class="topbar-tabs" role="tablist" aria-label="View">
-      <button class="topbar-tab" id="tab-dossier" role="tab" aria-controls="view-dossier" aria-selected="true" tabindex="0" data-view="dossier">
-        <span class="dot"></span><span>PROFILE</span>
-      </button>
-      <button class="topbar-tab" id="tab-terminal" role="tab" aria-controls="view-terminal" aria-selected="false" tabindex="-1" data-view="terminal">
-        <span class="dot"></span><span>CHAT</span>
-      </button>
-    </div>
-    <div class="topbar-cell hide-md topbar-who"><span class="val">AFONSO TEODORO</span><span class="label">AI ENGINEER · <span class="nc">PhD</span></span></div>
+    <div class="topbar-cell topbar-who"><span class="val">AFONSO TEODORO</span><span class="label hide-sm">AI ENGINEER · <span class="nc">PhD</span></span></div>
     <a class="topbar-cell topbar-mail hide-sm" href="mailto:afonso.teodoro91@gmail.com">EMAIL <span aria-hidden="true">↗</span></a>
     <div class="topbar-cell pal-cell">
       <button class="theme-btn" id="theme-btn" type="button" aria-label="Theme: light. Change theme">
         <span class="sw-dot" aria-hidden="true"></span><span class="theme-name hide-sm" aria-hidden="true">LIGHT</span>
       </button>
     </div>
-    <div class="topbar-cell topbar-status" data-state="connecting"><span class="pulse" aria-hidden="true"></span><span class="label">AI</span><span class="val" id="link-state">CONNECTING</span></div>
   </div>
 </header>
 
@@ -1231,7 +1206,7 @@
 <main id="main" tabindex="-1">
 
   <!-- ============ CHAT (terminal) VIEW ============ -->
-  <section id="view-terminal" role="tabpanel" aria-labelledby="tab-terminal" class="term-wrap">
+  <section id="view-terminal" class="term-wrap" aria-label="Chat with Afonso's AI assistant">
     <div class="term-frame">
       <h2 class="sr-only">Chat with Afonso's AI assistant</h2>
       <div class="term-titlebar">
@@ -1244,7 +1219,7 @@
       <div class="term-scroll" id="term-scroll" tabindex="0" role="region" aria-label="Chat conversation"></div>
       <form class="term-input" id="term-form" autocomplete="off">
         <span class="caret" aria-hidden="true">▮</span>
-        <input id="term-input" type="text" maxlength="500" placeholder="Ask about my work…" aria-label="Your question" />
+        <input id="term-input" type="text" maxlength="500" placeholder="Ask about Afonso's work…" aria-label="Your question" />
         <button class="send" type="submit" id="term-send">SEND ↵</button>
       </form>
       <div class="term-foot">
@@ -1255,7 +1230,7 @@
   </section>
 
   <!-- ============ PROFILE (dossier) VIEW ============ -->
-  <section id="view-dossier" role="tabpanel" aria-labelledby="tab-dossier" class="dossier">
+  <section id="view-dossier" class="dossier">
     <div class="doc">
 
       <!-- 00 / PROFILE -->
@@ -1266,14 +1241,12 @@
             <p class="hero-tag">
               <span class="nw">AI ENGINEER · <span class="nc">PhD</span></span>
               <span class="nw">ELECTRICAL &amp; COMPUTER ENGINEERING, IST</span>
-              <span class="nw">LISBON · PORTUGAL</span>
             </p>
             <p class="hero-blurb">
-              I build <b>ML systems that hold up in production</b>: vehicle-damage
-              detection for underwriting, document understanding at ~150k invoices
-              a month, fine-tuned speech-to-text for call centres. Lately I've also
-              been building my own AI products, like Shinkachi and Nomly.
-            </p>
+            I build <b>ML systems that hold up in production</b>: computer
+            vision, document understanding and speech for insurance operations
+            since 2019, on top of a PhD in image processing.
+          </p>
             <p class="hero-avail"><span class="led" aria-hidden="true"></span><span class="avail-text"><span>Open to senior, lead and founding AI roles</span> <span class="nw">Remote, Lisbon or relocation</span></span></p>
             <div class="hero-ctas">
               <a class="btn btn--primary" href="mailto:afonso.teodoro91@gmail.com">EMAIL ME <span class="arr" aria-hidden="true">↗</span></a>
@@ -1288,23 +1261,10 @@
               <img src="portrait.jpeg" alt="Portrait of Afonso Teodoro" width="800" height="800" decoding="async" />
             </div>
             <dl class="spec-fields">
-              <dt class="spec-field k wide-only">ROLE</dt>        <dd class="spec-field v wide-only">AI Engineer / Consultant</dd>
-              <dt class="spec-field k wide-only">CURRENT</dt>     <dd class="spec-field v wide-only">Nimble Portal, since 2019</dd>
-              <dt class="spec-field k wide-only">FOCUS</dt>       <dd class="spec-field v wide-only">CV · NLP · LLM systems</dd>
-              <dt class="spec-field k narrow-only">AWARD</dt>       <dd class="spec-field v narrow-only">IBM Scientific Prize 2019</dd>
-              <dt class="spec-field k narrow-only">RESEARCH</dt>    <dd class="spec-field v narrow-only">400+ citations</dd>
+              <dt class="spec-field k">FOCUS</dt>         <dd class="spec-field v">CV · NLP · LLM systems</dd>
             </dl>
           </div>
         </div>
-      </section>
-
-      <!-- 01 / PROJECTS -->
-      <section class="section" id="sec-projects" aria-labelledby="h-projects">
-        <header class="sec-head">
-          <h2 class="sec-title" id="h-projects">Selected projects</h2>
-        </header>
-
-        <div class="proj-grid" id="proj-grid"><!-- injected --></div>
       </section>
 
       <!-- 02 / EXPERIENCE -->
@@ -1316,6 +1276,15 @@
         <div class="exp-axis" id="exp-axis"><!-- injected --></div>
       </section>
 
+
+      <!-- 01 / PROJECTS -->
+      <section class="section" id="sec-projects" aria-labelledby="h-projects">
+        <header class="sec-head">
+          <h2 class="sec-title" id="h-projects">Selected projects</h2>
+        </header>
+
+        <div class="proj-grid" id="proj-grid"><!-- injected --></div>
+      </section>
       <!-- 03 / PUBLICATIONS -->
       <section class="section" id="sec-papers" aria-labelledby="h-papers">
         <header class="sec-head">
@@ -1326,7 +1295,7 @@
         </header>
 
         <div class="pubs-head" aria-hidden="true">
-          <span>CITATIONS</span><span>TITLE</span><span>VENUE</span><span>YEAR</span>
+          <span>TITLE</span><span>VENUE</span><span>YEAR</span>
         </div>
         <div id="pubs-list"><!-- injected --></div>
 
@@ -1335,15 +1304,6 @@
             FULL LIST ON GOOGLE SCHOLAR <span class="arr" aria-hidden="true">↗</span>
           </a>
         </div>
-      </section>
-
-      <!-- 04 / SKILLS -->
-      <section class="section" id="sec-skills" aria-labelledby="h-skills">
-        <header class="sec-head">
-          <h2 class="sec-title" id="h-skills">Skills</h2>
-        </header>
-
-        <dl class="sk" id="patch"><!-- injected --></dl>
       </section>
 
       <!-- 05 / CONTACT -->
@@ -1356,11 +1316,9 @@
           <p class="ct-headline">Let's talk.</p>
           <div class="ct-main">
             <p class="ct-body">
-              I'm looking for a senior, lead or founding AI role, remote from Lisbon and open to relocating.
-              Since 2019 I've shipped computer-vision, NLP and speech systems into insurance operations,
-              on top of a PhD in image processing. I also take on a small number of consulting engagements.
-              Email is the fastest way to reach me.
-            </p>
+            Email is the fastest way to reach me, whether it's about a full-time role
+            or one of the few consulting engagements I take on.
+          </p>
             <div class="ct-cta">
               <a class="btn btn--primary" href="mailto:afonso.teodoro91@gmail.com">EMAIL ME <span class="arr" aria-hidden="true">↗</span></a>
               <span class="ct-addr">afonso.teodoro91@gmail.com</span>

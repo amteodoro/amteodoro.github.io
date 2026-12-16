@@ -29,11 +29,7 @@
         "div",
         { class: "exp-year" },
         document.createTextNode(e.start),
-        el(
-          "span",
-          { class: "end" },
-          e.end === "PRESENT" ? "→ PRESENT" : `→ ${e.end}`
-        ),
+        e.end === e.start ? null : el("span", { class: "end" }, `→ ${e.end}`),
         el("span", { class: "tag" }, e.tag)
       );
 
@@ -224,42 +220,6 @@
 </svg>`;
   }
 
-  function schematicReps() {
-    return `
-<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-  <defs>
-    <pattern id="g-reps" width="20" height="20" patternUnits="userSpaceOnUse">
-      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="var(--dim)" stroke-width="1"/>
-    </pattern>
-  </defs>
-  <rect width="400" height="300" fill="url(#g-reps)"/>
-  <!-- "rep" wave -->
-  <g stroke="var(--ink)" stroke-width="1.25" fill="none">
-    <path d="M 20 150 L 60 150 L 80 90 L 100 210 L 140 150 L 180 150 L 200 90 L 220 210 L 260 150 L 300 150 L 320 90 L 340 210 L 380 150"/>
-  </g>
-  <!-- bars histogram -->
-  <g fill="var(--ink)">
-    <rect x="40"  y="240" width="14" height="30"/>
-    <rect x="60"  y="225" width="14" height="45"/>
-    <rect x="80"  y="200" width="14" height="70"/>
-    <rect x="100" y="215" width="14" height="55"/>
-    <rect x="120" y="235" width="14" height="35"/>
-    <rect x="140" y="220" width="14" height="50"/>
-    <rect x="160" y="195" width="14" height="75"/>
-    <rect x="180" y="210" width="14" height="60"/>
-    <rect x="200" y="230" width="14" height="40"/>
-    <rect x="220" y="220" width="14" height="50"/>
-    <rect x="240" y="200" width="14" height="70"/>
-    <rect x="260" y="215" width="14" height="55"/>
-    <rect x="280" y="235" width="14" height="35"/>
-    <rect x="300" y="225" width="14" height="45"/>
-    <rect x="320" y="205" width="14" height="65"/>
-    <rect x="340" y="230" width="14" height="40"/>
-  </g>
-  <line x1="20" y1="275" x2="380" y2="275" stroke="var(--ink)" stroke-width="1"/>
-  <text x="20" y="40" font-family="JetBrains Mono" font-size="12.2" letter-spacing="0.5" fill="var(--ink)">DAILY · BODYWEIGHT · NO EQUIPMENT</text>
-</svg>`;
-  }
 
   function schematicVerdict() {
     // Ticker -> per-method checks (computed) -> verdict ladder; AI narrative kept apart.
@@ -345,7 +305,6 @@
     verdict: schematicVerdict,
     scan: schematicScan,
     satellite: schematicSatellite,
-    reps: schematicReps,
   };
 
   /* ============ PROJECTS ============ */
@@ -459,7 +418,7 @@
     const root = $("#pubs-list");
     if (!root) return;
     root.innerHTML = "";
-    window.AMT.papers.forEach((p, i) => {
+    window.AMT.papers.forEach((p) => {
       const href =
         "https://scholar.google.com/scholar?q=" +
         encodeURIComponent(p.title);
@@ -467,13 +426,12 @@
       const row = el(
         "a",
         {
-          class: "pub" + (i >= 4 ? " pub--extra" : ""),
+          class: "pub",
           href,
           target: "_blank",
           rel: "noopener noreferrer",
-          "aria-label": `${p.title}, ${p.venue} ${p.year}, ${p.cites} citations, search on Google Scholar`,
+          "aria-label": `${p.title}, ${p.venue} ${p.year}, search on Google Scholar`,
         },
-        el("span", { class: "pub-cites" }, String(p.cites)),
         el("span", { class: "pub-title" }, p.title),
         el("span", { class: "pub-venue" }, p.venue),
         el("span", { class: "pub-year" }, String(p.year))
@@ -481,32 +439,8 @@
       root.appendChild(row);
     });
 
-    const extra = window.AMT.papers.length - 4;
-    const more = document.querySelector(".pubs-more");
-    if (extra > 0 && more) {
-      const btn = el("button", { class: "btn btn--ghost pubs-toggle", type: "button", "aria-expanded": "false", "aria-controls": "pubs-list" },
-        `SHOW ${extra} MORE`);
-      btn.addEventListener("click", () => {
-        const open = root.classList.toggle("is-expanded");
-        btn.setAttribute("aria-expanded", open ? "true" : "false");
-        btn.textContent = open ? "SHOW FEWER" : `SHOW ${extra} MORE`;
-      });
-      more.prepend(btn);
-    }
   }
 
-  /* ============ SKILLS ============ */
-  function renderSkills() {
-    const root = $("#patch");
-    if (!root) return;
-    root.innerHTML = "";
-
-    window.AMT.skills.forEach((bay) => {
-      root.appendChild(el("div", { class: "sk-row" },
-        el("dt", {}, bay.title),
-        el("dd", {}, ...bay.jacks.flatMap((j, i) => (i ? [el("span", { class: "sk-sep", "aria-hidden": "true" }, " · "), j.name] : [j.name])))));
-    });
-  }
 
   /* ============ INIT ============ */
   function setupScrollReveal() {
@@ -590,7 +524,6 @@
     renderExperience();
     renderProjects();
     renderPapers();
-    renderSkills();
     setupScrollReveal();
     setupSchematicMotion();
     setupSchematicScroll();

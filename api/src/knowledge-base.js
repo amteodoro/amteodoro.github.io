@@ -131,7 +131,7 @@ export const KNOWLEDGE_CHUNKS = [
     {
         id: "domains-personal",
         category: "domains",
-        content: `Outside client work, I build my own products: Shinkachi, an explainable value-investing research app with a LangGraph agent; Nomly, an app for safer gluten-free living; a satellite-imagery fire-detection service; and RetroReps.fit, a bodyweight-workout site. These are projects I chose to build independently, not client commissions.`
+        content: `Outside client work, I build my own products: Shinkachi, an explainable value-investing research app with a LangGraph agent; Nomly, an app for safer gluten-free living; and a satellite-imagery fire-detection service. These are projects I chose to build independently, not client commissions.`
     },
 
     // === PROJECTS ===
@@ -145,16 +145,11 @@ export const KNOWLEDGE_CHUNKS = [
         category: "projects",
         content: `Portugal Fire Detection is a personal project that monitors fires over Portugal, motivated by the country's fire seasons. It ingests active-fire data from NASA FIRMS (VIIRS and MODIS), Meteosat and Sentinel-3, searches Sentinel-2 imagery, and runs a MobileViT classifier (PyTorch, Hugging Face Transformers) over Sentinel-2 tiles to flag burning vegetation. Users can draw areas of interest and get email alerts; the backend uses FastAPI. The demo is available at https://huggingface.co/spaces/ateodoro/portugal-fires, and the source is at https://github.com/amteodoro/portugal-fire-detection.`
     },
-    {
-        id: "project-retroreps",
-        category: "projects",
-        content: `RetroReps.fit is a side project that serves daily bodyweight workouts with an unapologetically retro aesthetic. I built it for my own use, as a practical nudge toward healthier habits. It is intentionally minimal, built with vanilla JavaScript, HTML, and CSS. It is live at https://retroreps.fit.`
-    },
 
     {
         id: "project-shinkachi",
         category: "projects",
-        content: `Shinkachi is my lead personal project: a web app for explainable value-investing research. I built it out of my passion for investing, and it is the tool I use myself to analyse stocks and opportunities. It scores each stock criterion by criterion against published methods — Benjamin Graham, Warren Buffett, Peter Lynch, Joel Greenblatt's Magic Formula, and the Piotroski F-score — plus a combined house verdict (BUY, WATCH, or AVOID), and shows which checks passed and failed. A LangGraph tool-calling agent with financial analysis tools (deep dives, competitor analysis, price projections) writes the AI narrative, which the interface keeps visibly separate from computed figures. It is built with Next.js and TypeScript on the frontend and FastAPI on the backend, with data from yfinance, Financial Modeling Prep, SEC EDGAR and FRED, and LLMs via OpenRouter with model fallbacks. It runs as a public demo where visitors bring their own API keys, with Cloudflare Turnstile sign-up, email verification and per-user rate limits, self-hosted with Docker Compose and nginx. It is research and education, not investment advice. The live demo is at https://192-227-212-42.sslip.io/.`
+        content: `Shinkachi is my lead personal project: a web app for explainable value-investing research. I built it out of my passion for investing, and it is the tool I use myself to analyse stocks and opportunities. It scores each stock criterion by criterion against published methods — Benjamin Graham, Warren Buffett, Peter Lynch, Joel Greenblatt's Magic Formula, and the Piotroski F-score — plus a combined house verdict (BUY, WATCH, or AVOID), and shows which checks passed and failed. A LangGraph tool-calling agent with financial analysis tools (deep dives, competitor analysis, price projections) writes the AI narrative, which the interface keeps visibly separate from computed figures. It is built with Next.js and TypeScript on the frontend and FastAPI on the backend, with data from yfinance, Financial Modeling Prep, SEC EDGAR and FRED, and LLMs via OpenRouter with model fallbacks. It runs as a public demo with a demo account that lets visitors try some features without adding any API keys (the rest need their own keys), with Cloudflare Turnstile sign-up, email verification and per-user rate limits, self-hosted with Docker Compose and nginx. It is research and education, not investment advice. The live demo is at https://192-227-212-42.sslip.io/.`
     },
 
     // === RESEARCH AREAS ===
