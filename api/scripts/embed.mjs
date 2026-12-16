@@ -12,7 +12,7 @@
 import { readFileSync, writeFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
-import { EMBED_MODEL } from '../src/embed-model.js';
+import { EMBED_MODELS } from '../src/embed-model.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -39,28 +39,34 @@ while ((match = chunkRegex.exec(kbContent)) !== null) {
 
 console.log(`Found ${chunks.length} chunks to embed`);
 
-// Embedding model: see src/embed-model.js (shared with the worker).
+// Embedding models (free first, paid fallback): see src/embed-model.js.
 const EMBED_URL = 'https://openrouter.ai/api/v1/embeddings';
 
 // The free endpoint sometimes hangs, so each batch gets a short timeout and a few retries.
 const BATCH_TIMEOUT_MS = 20000;
-const BATCH_ATTEMPTS = 6;
+// Attempts per model; after the free model's attempts, the paid fallback gets its own.
+const BATCH_ATTEMPTS = 3;
 
+// Returns { model, vectors }. Tries each model in order, a few times each.
 async function getEmbeddings(texts) {
     let lastError;
-    for (let attempt = 1; attempt <= BATCH_ATTEMPTS; attempt++) {
-        try {
-            return await getEmbeddingsOnce(texts);
-        } catch (err) {
-            lastError = err;
-            console.warn(`  attempt ${attempt}/${BATCH_ATTEMPTS} failed: ${err.message}`);
-            await new Promise(r => setTimeout(r, 2000 * attempt));
+    for (const model of EMBED_MODELS) {
+        for (let attempt = 1; attempt <= BATCH_ATTEMPTS; attempt++) {
+            try {
+                return { model, vectors: await getEmbeddingsOnce(texts, model) };
+            } catch (err) {
+                lastError = err;
+                console.warn(`  ${model} attempt ${attempt}/${BATCH_ATTEMPTS} failed: ${err.message}`);
+                // A missing model won't come back on retry; move to the fallback.
+                if (/ 404:/.test(err.message)) break;
+                await new Promise(r => setTimeout(r, 2000 * attempt));
+            }
         }
     }
     throw lastError;
 }
 
-async function getEmbeddingsOnce(texts) {
+async function getEmbeddingsOnce(texts, model) {
     const response = await fetch(EMBED_URL, {
         method: 'POST',
         signal: AbortSignal.timeout(BATCH_TIMEOUT_MS),
@@ -69,7 +75,7 @@ async function getEmbeddingsOnce(texts) {
             'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-            model: EMBED_MODEL,
+            model,
             input: texts,
         }),
     });
@@ -87,7 +93,7 @@ async function getEmbeddingsOnce(texts) {
 }
 
 async function main() {
-    console.log(`Using model: ${EMBED_MODEL}`);
+    console.log(`Models, in order: ${EMBED_MODELS.join(', ')}`);
 
     // Embed in batches of 10
     const batchSize = 10;
@@ -98,13 +104,13 @@ async function main() {
         const texts = batch.map(c => c.content);
         console.log(`Embedding batch ${Math.floor(i / batchSize) + 1}/${Math.ceil(chunks.length / batchSize)}...`);
 
-        const embeddings = await getEmbeddings(texts);
+        const { model, vectors: embeddings } = await getEmbeddings(texts);
 
         for (let j = 0; j < batch.length; j++) {
             allEmbeddings.push({
                 id: batch[j].id,
                 content: batch[j].content,
-                model: EMBED_MODEL,
+                model,
                 embedding: embeddings[j],
             });
         }

@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { EMBED_MODEL } from "../src/embed-model.js";
+import { EMBED_MODELS } from "../src/embed-model.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const kbPath = join(here, "..", "src", "knowledge-base.js");
@@ -29,10 +29,10 @@ const changed = chunks
   .map((chunk) => chunk.id);
 
 // Vectors from a different model are not comparable with the worker's query vectors.
-const wrongModel = embeddings.filter((chunk) => chunk.model !== EMBED_MODEL).map((chunk) => chunk.id);
+const wrongModel = embeddings.filter((chunk) => !EMBED_MODELS.includes(chunk.model)).map((chunk) => chunk.id);
 
 if (wrongModel.length || missing.length || stale.length || changed.length || kbIds.size !== chunks.length || embeddingIds.size !== embeddings.length) {
-  console.error(JSON.stringify({ model: EMBED_MODEL, wrongModel: wrongModel.length, missing, stale, changed, knowledgeChunks: chunks.length, embeddings: embeddings.length }, null, 2));
+  console.error(JSON.stringify({ models: EMBED_MODELS, wrongModel: wrongModel.length, missing, stale, changed, knowledgeChunks: chunks.length, embeddings: embeddings.length }, null, 2));
   process.exit(1);
 }
 
