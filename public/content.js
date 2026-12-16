@@ -32,8 +32,7 @@ window.AMT = {
         "PhD in Electrical and Computer Engineering at Instituto Superior Técnico (final grade " +
         "19/20). Image restoration, MRI reconstruction and remote-sensing image fusion, " +
         "supervised by Prof. Mário Figueiredo. IBM Scientific Prize 2019.",
-      stats: [["400+", "citations"], ["IBM", "Scientific Prize 2019"]],
-      tag: "RESEARCH",
+            tag: "RESEARCH",
     },
     {
       id: "exp-fellow",
@@ -72,11 +71,12 @@ window.AMT = {
         "Born from my passion for investing. It's the tool I use to analyse stocks and " +
         "opportunities. Scores each stock criterion by criterion against published methods " +
         "(Graham, Buffett, Lynch, Greenblatt, Piotroski), and a LangGraph tool-calling agent " +
-        "writes the analysis, kept visibly separate from the computed figures.",
+        "writes the analysis, kept visibly separate from the computed figures. The demo account " +
+        "lets you try some features without adding any API keys.",
       specs: [
         ["TYPE",   "AI research tool · web"],
         ["RUNS ON", "Self-hosted · Docker Compose · nginx"],
-        ["STATUS",  "Public demo · bring your own key"],
+        ["STATUS",  "Public demo · demo account, no key needed to start"],
       ],
       stack: ["LangGraph", "FastAPI", "Next.js"],
       links: [
@@ -132,90 +132,20 @@ window.AMT = {
       ],
       schematic: "satellite",
     },
-    {
-      id: "proj-reps",
-      lead: false,
-      idLabel: "SIDE PROJECT",
-      badge: "SIDE",
-      title: "RetroReps.fit",
-      short: "RetroReps",
-      oneLine: "Daily workouts",
-      desc:
-        "Daily bodyweight workouts wrapped in a 100% retro aesthetic. Built for " +
-        "practical consistency with minimal equipment.",
-      specs: [
-        ["TYPE",   "Web · daily prompt"],
-        ["RUNS ON", "Production · web"],
-        ["STATUS",  "Live"],
-      ],
-      stack: ["Vanilla JS", "Retro UI", "Fitness"],
-      links: [
-        { href: "https://retroreps.fit", label: "VISIT SITE ↗", primary: true },
-      ],
-      schematic: "reps",
-    },
   ],
 
   papers: [
-    { cites: 105, title: "A convergent image fusion algorithm using scene-adapted Gaussian-mixture-based denoising", venue: "IEEE Transactions on Image Processing", year: 2019 },
-    { cites:  96, title: "Image restoration and reconstruction using variable splitting and class-adapted image priors", venue: "IEEE ICIP",   year: 2016 },
-    { cites:  52, title: "Single-frame Image Denoising and Inpainting Using Gaussian Mixtures", venue: "ICPRAM",                                            year: 2015 },
-    { cites:  48, title: "Scene-adapted Plug-and-Play Algorithm with Convergence Guarantees",  venue: "IEEE MLSP",                                           year: 2017 },
-    { cites:  40, title: "Image restoration and reconstruction using targeted plug-and-play priors", venue: "IEEE TCI",                                       year: 2019 },
-    { cites:  18, title: "Sharpening Hyperspectral Images Using Plug-and-Play Priors",        venue: "LVA/ICA",                                              year: 2017 },
-    { cites:  17, title: "Block-Gaussian-Mixture Priors for Hyperspectral Denoising and Inpainting", venue: "IEEE TGRS",                                     year: 2021 },
-    { cites:  17, title: "Image restoration with locally selected class-adapted models",      venue: "IEEE MLSP",                                            year: 2016 },
+    { title: "A convergent image fusion algorithm using scene-adapted Gaussian-mixture-based denoising", venue: "IEEE Transactions on Image Processing", year: 2019 },
+    { title: "Image restoration and reconstruction using targeted plug-and-play priors", venue: "IEEE Transactions on Computational Imaging", year: 2019 },
+    { title: "Image restoration and reconstruction using variable splitting and class-adapted image priors", venue: "IEEE ICIP", year: 2016 },
   ],
 
-  skills: [
-    {
-      bay: "01",
-      title: "Vision & Image",
-      jacks: [
-        { name: "Detection & segmentation" },
-        { name: "OCR & document understanding" },
-        { name: "Remote sensing" },
-        { name: "Model optimization" },
-      ],
-    },
-    {
-      bay: "02",
-      title: "LLM Systems",
-      jacks: [
-        { name: "RAG & retrieval" },
-        { name: "Tool-calling agents (LangGraph)" },
-        { name: "Evaluation pipelines" },
-        { name: "Speech: Whisper fine-tuning" },
-      ],
-    },
-    {
-      bay: "03",
-      title: "ML Engineering",
-      jacks: [
-        { name: "PyTorch / TensorFlow" },
-        { name: "FastAPI services" },
-        { name: "Docker on Azure Kubernetes" },
-        { name: "CI/CD" },
-        { name: "MongoDB" },
-      ],
-    },
-    {
-      bay: "04",
-      title: "Product Delivery",
-      jacks: [
-        { name: "Human-review & annotation tooling" },
-        { name: "React / Next.js" },
-        { name: "Client handover" },
-        { name: "Shipping solo products" },
-      ],
-    },
-  ],
 
   suggestedPrompts: [
-    "What do you actually do?",
-    "Why should I hire you?",
+    "What does Afonso actually do?",
+    "Why hire Afonso?",
     "Tell me about Shinkachi",
-    "Are you open to new roles?",
-    "What's your PhD about?",
+    "Is Afonso open to new roles?",
+    "What was the PhD about?",
   ],
 };

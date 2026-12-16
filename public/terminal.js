@@ -28,7 +28,7 @@
   // Escape first, then wrap emails / URLs / known bare domains in anchors.
   // ponytail: bare-domain matching is a whitelist, not a general URL parser —
   // extend KNOWN_HOSTS if new domains appear in KB answers.
-  const KNOWN_HOSTS = /\b((?:www\.|linkedin\.com|github\.com|scholar\.google\.com|nomly\.xyz|retroreps\.fit|huggingface\.co|amteodoro\.github\.io)[^\s<,)]*)/gi;
+  const KNOWN_HOSTS = /\b((?:www\.|linkedin\.com|github\.com|scholar\.google\.com|nomly\.xyz|huggingface\.co|amteodoro\.github\.io)[^\s<,)]*)/gi;
   // The model sometimes answers with markdown; show bullets as bullets and drop ** markers.
   function tidy(s) {
     return String(s)
@@ -169,7 +169,7 @@
 
   function terminalIsVisible() {
     // body[data-view|data-sidebar] are restored before first paint (inline script).
-    return document.body.dataset.view === "terminal" || document.body.dataset.sidebar === "open";
+    return document.body.dataset.sidebar === "open";
   }
 
   function printBootLine(text) {
@@ -189,7 +189,7 @@
   // when the API streams them; an API that answers in one piece simply never calls it.
   async function askWorker(history, onStage) {
     if (!API_URL) {
-      return "The assistant isn't available right now. The PROFILE has everything, or email afonso.teodoro91@gmail.com.";
+      return "The assistant isn't available right now. The profile on this page has everything, or email afonso.teodoro91@gmail.com.";
     }
     const last = history[history.length - 1];
     const question = last && last.role === "user" ? last.content : "";
@@ -314,7 +314,7 @@
       addMessage({
         role: "assistant",
         content:
-          "Commands: HELP · CLEAR · PROFILE · WHOAMI · CONTACT. Otherwise ask me anything — projects, the PhD, my stack, what I'm available for.",
+          "Commands: HELP · CLEAR · PROFILE · WHOAMI · CONTACT. Otherwise ask anything about Afonso: projects, the PhD, his stack, what he's available for.",
       });
       input.value = "";
       return;
@@ -331,10 +331,10 @@
       addMessage({ role: "user", content: q });
       addMessage({
         role: "assistant",
-        content: "Switching to the profile view…",
+        content: "Closing the chat so you can read the profile…",
       });
       input.value = "";
-      setTimeout(() => window.AMT_switchView && window.AMT_switchView("dossier"), 600);
+      setTimeout(() => document.getElementById("sidebar-close")?.click(), 600);
       return;
     }
     if (cmd === "whoami") {
@@ -395,11 +395,11 @@
   /* ============ INIT ============ */
   function greeting() {
     const g =
-      "Hi, I'm Afonso's AI assistant and I answer as him, from his own notes on his work, projects and papers. " +
-      "Ask me about my experience, projects, the PhD, my stack or availability." +
+      "Hi, I'm Afonso's AI assistant. I answer questions about him from his own notes on his work, projects and papers. " +
+      "Ask about his experience, projects, the PhD, his stack or availability." +
       (apiOnline
         ? ""
-        : "\n\nHeads-up: the knowledge base is unreachable right now. The PROFILE has everything, or email afonso.teodoro91@gmail.com.");
+        : "\n\nHeads-up: the knowledge base is unreachable right now. The profile on this page has everything, or email afonso.teodoro91@gmail.com.");
     messages.push({ role: "system", content: g });
     addMessage({ role: "system", content: g });
     addSuggestions();

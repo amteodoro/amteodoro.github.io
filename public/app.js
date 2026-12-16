@@ -1,5 +1,5 @@
-// Shell controller — view switching, chat sidebar, theme.
-// The initial view / sidebar / palette are applied by the inline script at the
+// Shell controller — chat side panel, theme.
+// The initial sidebar / palette are applied by the inline script at the
 // top of <body>, before first paint; this file reads them from body[data-*].
 (function () {
   const $ = (s, r = document) => r.querySelector(s);
@@ -14,8 +14,8 @@
   };
 
   /* ============ THEME ============ */
-  const PALETTES = ["bone", "carbon", "red", "cyan"];
-  const PALETTE_NAMES = { bone: "light", carbon: "dark", red: "red accent", cyan: "cyan accent" };
+  const PALETTES = ["bone", "carbon"];
+  const PALETTE_NAMES = { bone: "light", carbon: "dark" };
   const themeBtn = $("#theme-btn");
   function applyPalette(p, { persist = true } = {}) {
     if (!PALETTES.includes(p)) p = "bone";
@@ -37,19 +37,17 @@
     });
   }
 
-  /* ============ VIEW SWITCH ============ */
+  /* ============ PANELS ============ */
+  // The profile is the only page; the chat lives in the side panel opened by
+  // the "Ask my AI" button (or #ask / #chat links).
   const views = {
     terminal: $("#view-terminal"),
     dossier:  $("#view-dossier"),
   };
-  const tabs = {
-    dossier:  $("#tab-dossier"),
-    terminal: $("#tab-terminal"),
-  };
   const phone = window.matchMedia("(max-width: 720px)");
 
   function syncPanelAccessibility() {
-    const dossierActive = body.dataset.view === "dossier";
+    const dossierActive = true;
     const sidebarOpen = body.dataset.sidebar === "open";
     const terminalVisible = !dossierActive || sidebarOpen;
     // On phones the open chat covers the whole screen, so the page behind it
@@ -67,57 +65,16 @@
     // On phones the open panel is a full-screen overlay: announce it as a dialog.
     const overlay = dossierActive && sidebarOpen && phone.matches;
     if (overlay) {
-      // Not aria-modal: the top bar (tabs, theme) stays visible and usable above it.
+      // Not aria-modal: the top bar (email, theme) stays visible and usable above it.
       views.terminal.setAttribute("role", "dialog");
       views.terminal.setAttribute("aria-label", "Chat with Afonso's AI assistant");
-      views.terminal.removeAttribute("aria-labelledby");
     } else {
-      views.terminal.setAttribute("role", "tabpanel");
+      views.terminal.setAttribute("role", "complementary");
       views.terminal.removeAttribute("aria-modal");
-      views.terminal.removeAttribute("aria-label");
-      views.terminal.setAttribute("aria-labelledby", "tab-terminal");
+      views.terminal.setAttribute("aria-label", "Chat with Afonso's AI assistant");
     }
   }
   phone.addEventListener("change", syncPanelAccessibility);
-
-  function setView(name, { persist = true } = {}) {
-    if (!views[name]) return;
-    for (const k in tabs) {
-      tabs[k].setAttribute("aria-selected", k === name ? "true" : "false");
-      tabs[k].setAttribute("tabindex", k === name ? "0" : "-1");
-    }
-    body.dataset.view = name;
-    syncPanelAccessibility();
-    if (persist) store.set("amt-view", name);
-    // Focus the chat input only when the visitor switched views, not on page load
-    // (on phones that would pop the keyboard up uninvited).
-    if (name === "terminal" && persist && window.AMT_terminal) {
-      setTimeout(() => window.AMT_terminal.focus(), 50);
-    }
-    if (name === "dossier" && persist) {
-      window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
-    }
-  }
-  window.AMT_switchView = setView;
-
-  for (const k in tabs) {
-    tabs[k].addEventListener("click", () => setView(k));
-  }
-  // Arrow keys within the tablist
-  const order = ["dossier", "terminal"];
-  tabs.dossier.parentElement.addEventListener("keydown", (e) => {
-    if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) return;
-    e.preventDefault();
-    const cur = order.findIndex((n) => tabs[n] === document.activeElement);
-    if (cur < 0) return;
-    let next = cur;
-    if (e.key === "ArrowRight") next = (cur + 1) % order.length;
-    if (e.key === "ArrowLeft") next = (cur - 1 + order.length) % order.length;
-    if (e.key === "Home") next = 0;
-    if (e.key === "End") next = order.length - 1;
-    tabs[order[next]].focus();
-    setView(order[next]);
-  });
 
   /* ============ CHAT SIDEBAR ============ */
   /* data-sidebar ("open"|"closed") lasts for the visit (sessionStorage);
@@ -131,7 +88,7 @@
     if (!open && hadTerminalFocus && sidebarToggle) sidebarToggle.focus();
     if (!opts.silent) session.set("amt-sidebar", open ? "open" : "closed");
     // A closed panel shouldn't come back on reload just because #ask is still in the URL.
-    if (!open && location.hash.toLowerCase() === "#ask") {
+    if (!open && ["#ask", "#chat", "#terminal"].includes(location.hash.toLowerCase())) {
       history.replaceState(null, "", location.pathname + location.search);
     }
     // Focus the input only when the visitor opened the panel (not on page load),
@@ -181,9 +138,9 @@
     }
   }
 
-  /* ============ Keyboard: Esc closes the panel, T = chat, D / P = profile ============ */
+  /* ============ Keyboard: Esc closes the chat panel, T opens it ============ */
   window.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && body.dataset.view === "dossier" && body.dataset.sidebar === "open") {
+    if (e.key === "Escape" && body.dataset.sidebar === "open") {
       e.preventDefault();
       setSidebar(false);
       return;
@@ -191,9 +148,7 @@
     if (e.ctrlKey || e.metaKey || e.altKey) return; // leave Cmd+D, Ctrl+T… to the browser
     const t = e.target;
     if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
-    const k = e.key.toLowerCase();
-    if (k === "t") setView("terminal");
-    if (k === "d" || k === "p") setView("dossier");
+    if (e.key.toLowerCase() === "t" && body.dataset.sidebar !== "open") setSidebar(true);
   });
 
   /* ============ Phones: floating Ask button only after the hero ============ */
@@ -208,16 +163,14 @@
     body.classList.add("past-hero");
   }
 
-  /* ============ Deep links: #profile, #chat, #ask ============ */
+  /* ============ Deep links: #ask (and the old #chat) open the chat panel ============ */
   window.addEventListener("hashchange", () => {
     const h = location.hash.slice(1).toLowerCase();
-    if (h === "chat" || h === "terminal") setView("terminal");
-    else if (h === "profile" || h === "dossier") setView("dossier");
-    else if (h === "ask") { setView("dossier"); setSidebar(true); }
+    if (h === "ask" || h === "chat" || h === "terminal") setSidebar(true);
   });
 
   // Sync ARIA / focusability with the state the inline script restored.
   setSide(body.dataset.side, { silent: true });
   setSidebar(body.dataset.sidebar === "open", { silent: true });
-  setView(body.dataset.view === "terminal" ? "terminal" : "dossier", { persist: false });
+  body.dataset.view = "dossier";
 })();
