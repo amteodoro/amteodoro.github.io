@@ -10,3 +10,12 @@ export const EMBED_MODELS = [
     'nvidia/nemotron-3.5-embed-1b:free',
     'nvidia/nemotron-3.5-embed-1b',
 ];
+
+// NVIDIA's retrieval embedders are asymmetric: a question and the note that
+// answers it are embedded with different prefixes. Without them, short questions
+// land closest to short generic notes (contact, availability) instead of the
+// notes that answer them. Changing these changes EMBED_FORMAT, which makes the
+// CI check force a rebuild of embeddings.json.
+export const QUERY_PREFIX = 'query: ';
+export const PASSAGE_PREFIX = 'passage: ';
+export const EMBED_FORMAT = `prefix:${QUERY_PREFIX}|${PASSAGE_PREFIX}`;

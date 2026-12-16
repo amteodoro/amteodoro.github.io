@@ -8,7 +8,7 @@
 
 import EMBEDDINGS from './embeddings.json';
 // Shared with scripts/embed.mjs, so query and knowledge-base vectors come from one model.
-import { EMBED_MODELS } from './embed-model.js';
+import { EMBED_MODELS, QUERY_PREFIX } from './embed-model.js';
 
 // Answer models, tried in order. OpenRouter falls through to the next one if a model is
 // unavailable, so one model being withdrawn no longer takes the chatbot down.
@@ -89,7 +89,7 @@ async function embedOnce(query, apiKey, model) {
         },
         body: JSON.stringify({
             model,
-            input: [query],
+            input: [QUERY_PREFIX + query],
         }),
     });
 
@@ -199,7 +199,9 @@ ${contextText}`;
         body: JSON.stringify({
             models: CHAT_MODELS,
             messages,
-            max_tokens: 500,
+            // Room for the answer even when a model spends part of the budget on reasoning;
+            // at 500 answers were being cut off mid-sentence.
+            max_tokens: 1500,
             temperature: 0.3,
         }),
     });

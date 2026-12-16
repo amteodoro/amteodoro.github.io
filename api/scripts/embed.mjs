@@ -12,7 +12,7 @@
 import { readFileSync, writeFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
-import { EMBED_MODELS } from '../src/embed-model.js';
+import { EMBED_MODELS, PASSAGE_PREFIX, EMBED_FORMAT } from '../src/embed-model.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -101,7 +101,7 @@ async function main() {
 
     for (let i = 0; i < chunks.length; i += batchSize) {
         const batch = chunks.slice(i, i + batchSize);
-        const texts = batch.map(c => c.content);
+        const texts = batch.map(c => PASSAGE_PREFIX + c.content);
         console.log(`Embedding batch ${Math.floor(i / batchSize) + 1}/${Math.ceil(chunks.length / batchSize)}...`);
 
         const { model, vectors: embeddings } = await getEmbeddings(texts);
@@ -111,6 +111,7 @@ async function main() {
                 id: batch[j].id,
                 content: batch[j].content,
                 model,
+                format: EMBED_FORMAT,
                 embedding: embeddings[j],
             });
         }
