@@ -70,15 +70,15 @@ window.AMT = {
       desc:
         "Born from my passion for investing. It's the tool I use to analyse stocks and " +
         "opportunities. Scores each stock criterion by criterion against published methods " +
-        "(Graham, Buffett, Lynch, Greenblatt, Piotroski), and a LangGraph tool-calling agent " +
-        "writes the analysis, kept visibly separate from the computed figures. The demo account " +
-        "lets you try some features without adding any API keys.",
+        "(Graham, Buffett, Lynch, Greenblatt, Piotroski), and a tool-calling LLM agent " +
+        "writes the analysis, kept visibly separate from the computed figures. The screener, " +
+        "verdicts and valuations work without an account or API key; the AI features use your own key.",
       specs: [
         ["TYPE",   "AI research tool · web"],
         ["RUNS ON", "Self-hosted · Docker Compose · nginx"],
-        ["STATUS",  "Public demo · demo account, no key needed to start"],
+        ["STATUS",  "Public demo · no account or key needed to start"],
       ],
-      stack: ["LangGraph", "FastAPI", "Next.js"],
+      stack: ["FastAPI", "Next.js", "OpenRouter"],
       links: [
         { href: "https://192-227-212-42.sslip.io/", label: "TRY APP ↗", primary: true },
       ],
@@ -95,8 +95,8 @@ window.AMT = {
       desc:
         "Coeliac disease is part of daily life at home, and finding safe products and " +
         "restaurants was a constant struggle. So I built Nomly: scan a barcode, or photograph an unfamiliar ingredient " +
-        "label and let the AI read it for hidden gluten. Restaurant finder and pantry tracker " +
-        "included.",
+        "label and let the AI read it for hidden gluten. It also maps certified gluten-free " +
+        "restaurants in 30+ countries, keeps a shelf of your saved products, and has a travel mode.",
       specs: [
         ["TYPE",   "Consumer app · mobile-first"],
         ["RUNS ON", "Production · installable web app"],
@@ -119,7 +119,7 @@ window.AMT = {
       desc:
         "Motivated by Portugal's fire seasons. Ingests NASA FIRMS, Meteosat and Sentinel-2/3 data, " +
         "runs a MobileViT classifier over Sentinel-2 tiles, and emails alerts for areas you draw. " +
-        "Public demo and source.",
+        "Public demo (a frozen August 2025 snapshot) and source.",
       specs: [
         ["TYPE",   "Remote sensing · CV"],
         ["DATA",    "FIRMS · Meteosat · Sentinel-2/3"],
