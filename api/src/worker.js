@@ -7,9 +7,8 @@
  */
 
 import EMBEDDINGS from './embeddings.json';
-
-// Must match the model used in scripts/embed.mjs — changing it means rebuilding embeddings.json.
-const EMBED_MODEL = 'nvidia/llama-nemotron-embed-vl-1b-v2:free';
+// Shared with scripts/embed.mjs, so query and knowledge-base vectors come from one model.
+import { EMBED_MODEL } from './embed-model.js';
 
 // Answer models, tried in order. OpenRouter falls through to the next one if a model is
 // unavailable, so one model being withdrawn no longer takes the chatbot down.

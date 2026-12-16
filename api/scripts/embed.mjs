@@ -12,6 +12,7 @@
 import { readFileSync, writeFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
+import { EMBED_MODEL } from '../src/embed-model.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -38,10 +39,8 @@ while ((match = chunkRegex.exec(kbContent)) !== null) {
 
 console.log(`Found ${chunks.length} chunks to embed`);
 
-// Use OpenRouter with a small embedding model
-// OpenRouter supports openai/text-embedding-3-small
+// Embedding model: see src/embed-model.js (shared with the worker).
 const EMBED_URL = 'https://openrouter.ai/api/v1/embeddings';
-const EMBED_MODEL = 'nvidia/llama-nemotron-embed-vl-1b-v2:free';
 
 // The free endpoint sometimes hangs, so each batch gets a short timeout and a few retries.
 const BATCH_TIMEOUT_MS = 20000;
@@ -105,6 +104,7 @@ async function main() {
             allEmbeddings.push({
                 id: batch[j].id,
                 content: batch[j].content,
+                model: EMBED_MODEL,
                 embedding: embeddings[j],
             });
         }
