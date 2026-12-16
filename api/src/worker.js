@@ -49,6 +49,32 @@ function retrieveContext(queryEmbedding, topK = 5) {
     return scored.slice(0, topK);
 }
 
+// ── Hybrid retrieval: embeddings + keywords, merged by rank ────
+// The embedding model alone ranks short generic notes (contact, availability)
+// above the notes that answer the question, especially for questions that name
+// Afonso. Keyword matching finds those notes reliably ("hire" -> evidence-why-hire,
+// "Whisper" -> exp-nimble), so both rankings are merged with reciprocal rank
+// fusion: each note scores 1/(60 + rank) in each list it appears in.
+const RRF_K = 60;
+const CANDIDATES = 12;
+function retrieveHybrid(query, queryEmbedding, topK = 6) {
+    const lists = [
+        retrieveContext(queryEmbedding, CANDIDATES),
+        retrieveByKeywords(query, CANDIDATES).filter(c => c.score > 0),
+    ];
+    const fused = new Map();
+    for (const list of lists) {
+        list.forEach((chunk, rank) => {
+            const prev = fused.get(chunk.id);
+            const add = 1 / (RRF_K + rank + 1);
+            fused.set(chunk.id, prev ? { ...prev, score: prev.score + add } : { ...chunk, score: add });
+        });
+    }
+    const ranked = [...fused.values()].sort((a, b) => b.score - a.score).slice(0, topK);
+    const max = ranked[0]?.score || 1;
+    return ranked.map(c => ({ ...c, score: c.score / max }));
+}
+
 // ── Human-readable source labels for the chat UI ───────────────
 // Chunk ids are internal; the UI shows which part of the profile an answer drew on.
 const SOURCE_LABELS = {
@@ -116,7 +142,7 @@ async function embedQuery(query, apiKey) {
     return null;
 }
 
-// ── Keyword retrieval, used only when the embedding service is down ──
+// ── Keyword retrieval: half of the hybrid ranking, and the whole of it when the embedding service is down ──
 const STOPWORDS = new Set('the and for are you your with what was from that this have has had about can did does how who why when where which will would into out any tell more than then them they their our not but his her its also been were being use used using'.split(' '));
 function tokens(text) {
     return (text.toLowerCase().match(/[a-z0-9][a-z0-9+#.-]*[a-z0-9+#]|[a-z0-9]{3,}/g) || [])
@@ -325,7 +351,7 @@ export default {
 
                 t = Date.now();
                 const topChunks = queryEmbedding
-                    ? retrieveContext(queryEmbedding, 6)
+                    ? retrieveHybrid(q, queryEmbedding, 6)
                     : retrieveByKeywords(q, 6);
                 const sources = describeSources(topChunks);
                 await report({ stage: 'retrieve', ms: Date.now() - t, used: topChunks.length, total: EMBEDDINGS.length, sources });
