@@ -7,9 +7,8 @@
  */
 
 import EMBEDDINGS from './embeddings.json';
-
-// Must match the model used in scripts/embed.mjs — changing it means rebuilding embeddings.json.
-const EMBED_MODEL = 'nvidia/llama-nemotron-embed-vl-1b-v2:free';
+// Shared with scripts/embed.mjs, so query and knowledge-base vectors come from one model.
+import { EMBED_MODELS } from './embed-model.js';
 
 // Answer models, tried in order. OpenRouter falls through to the next one if a model is
 // unavailable, so one model being withdrawn no longer takes the chatbot down.
@@ -28,7 +27,6 @@ const UPSTREAM_TIMEOUT_MS = 25000;
 // The embedding call normally returns in well under a second, but the free endpoint
 // sometimes hangs. Give up quickly and retry rather than making the visitor wait.
 const EMBED_TIMEOUT_MS = 3500;
-const EMBED_ATTEMPTS = 2;
 
 // ── Cosine similarity ──────────────────────────────────────────
 function cosineSimilarity(a, b) {
@@ -81,7 +79,7 @@ function describeSources(chunks) {
 }
 
 // ── Get embedding for user query via OpenRouter ────────────────
-async function embedOnce(query, apiKey) {
+async function embedOnce(query, apiKey, model) {
     const res = await fetch('https://openrouter.ai/api/v1/embeddings', {
         method: 'POST',
         signal: AbortSignal.timeout(EMBED_TIMEOUT_MS),
@@ -90,13 +88,13 @@ async function embedOnce(query, apiKey) {
             'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-            model: EMBED_MODEL,
+            model,
             input: [query],
         }),
     });
 
     if (!res.ok) {
-        throw new Error(`Embedding error: ${res.status}`);
+        throw new Error(`Embedding error (${model}): ${res.status}`);
     }
 
     const data = await res.json();
@@ -105,13 +103,14 @@ async function embedOnce(query, apiKey) {
     return embedding;
 }
 
+// One attempt per model: the free endpoint, then the paid fallback.
 // Returns the query vector, or null if every attempt failed.
 async function embedQuery(query, apiKey) {
-    for (let attempt = 1; attempt <= EMBED_ATTEMPTS; attempt++) {
+    for (const model of EMBED_MODELS) {
         try {
-            return await embedOnce(query, apiKey);
+            return await embedOnce(query, apiKey, model);
         } catch (err) {
-            console.error(`Embedding attempt ${attempt} failed:`, err?.message || err);
+            console.error(`Embedding attempt with ${model} failed:`, err?.message || err);
         }
     }
     return null;
