@@ -67,3 +67,27 @@ test('only this site and localhost may read answers from a browser', async () =>
   assert.ok(await allowed('http://localhost:5173'));
   assert.ok(!(await allowed('http://localhost.example.com')));
 });
+
+test('everyday words find the notes that use other words', async () => {
+  const find = {
+    'edu-phd': ['Where did he study?', 'What is his education?', 'Onde estudou?'],
+    'edu-msc': ["Does he have a master's?"],
+    'award-ibm': ['Any awards?', 'What prizes has he won?'],
+    'hobbies-coding': ['Any hobby?'],
+    'pub-overview': ['publications'],
+    availability: ['Is he available?', 'When can he start?', 'Would he relocate?', 'What salary does he want?'],
+    'engagement-logistics': ['What is his rate?', 'How much does he charge?'],
+    'cv-pointer': ['Can I see his resume?'],
+    'leadership-and-scope': ['Has he managed people?', 'Has he led teams?'],
+    'consulting-engagements': ['freelance'],
+    'employment-stance': ['Is he interested in a full-time job?'],
+    'cofounder-stance': ['Would he join a startup?'],
+    'project-shinkachi': ['What has he built?'],
+    'project-fire': ['wildfires'],
+    'exp-inesc': ['internships'],
+    'exp-nimble': ['current job'],
+  };
+  for (const [id, questions] of Object.entries(find)) {
+    for (const q of questions) assert.ok((await ask(q)).ids.includes(id), `${q} should find ${id}`);
+  }
+});

@@ -152,6 +152,20 @@ function tokens(text) {
     return (plain(text).match(/[a-z0-9][a-z0-9+#.-]*[a-z0-9+#]|[a-z0-9]{3,}/g) || [])
         .filter(t => (t.length >= 3 || SHORT_TERMS.has(t)) && !STOPWORDS.has(t));
 }
+// Words visitors use for a topic, and the word in the ids of the notes about it.
+// The notes say "Instituto Superior Técnico" and "I have not held a people-manager
+// title", so "Where did he study?" and "Has he managed people?" matched nothing.
+const TOPICS = Object.fromEntries(Object.entries({
+    edu: 'study studied studies education degree degrees university college school graduate graduated estudou estudos educacao formacao universidade',
+    msc: 'master masters mestrado', phd: 'doctorate doutoramento',
+    award: 'awards prize prizes honours honors premio premios', pub: 'publications published papers paper articles publicacoes artigos',
+    hobbies: 'hobby fun free-time interests', cv: 'resume curriculum curriculo',
+    availability: 'available start relocate relocation relocating remotely salary compensation disponivel',
+    logistics: 'rate rates charge charges cost costs price pricing fee fees', leadership: 'led leads leading leader manage managed manages management managing manager teams',
+    consulting: 'consultant freelance freelancer freelancing contractor', employment: 'jobs full-time permanent emprego',
+    cofounder: 'startup startups founder founding', project: 'built build builds projects projetos projectos', fire: 'wildfire wildfires incendios',
+    inesc: 'intern internship internships estagio', llm: 'fine-tuning fine-tune finetuning', exp: 'job experiencia trabalho trabalha', contact: 'reach contacto',
+}).flatMap(([topic, words]) => words.split(' ').map(w => [w, topic])));
 let KEYWORD_INDEX = null;
 function retrieveByKeywords(query, topK = 5) {
     if (!KEYWORD_INDEX) {
@@ -161,7 +175,8 @@ function retrieveByKeywords(query, topK = 5) {
         KEYWORD_INDEX = { docs, df };
     }
     const { docs, df } = KEYWORD_INDEX;
-    const q = [...new Set(tokens(query))];
+    const asked = tokens(query);
+    const q = [...new Set([...asked, ...asked.flatMap(t => TOPICS[t] || [])])];
     const scored = EMBEDDINGS.map((chunk, i) => {
         let score = 0;
         const idTokens = chunk.id.split('-');
