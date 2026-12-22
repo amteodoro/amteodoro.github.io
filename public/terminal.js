@@ -10,6 +10,7 @@
 
   const API_URL = (typeof window !== "undefined" && window.AMT_API_URL) || "";
   const MAX_HISTORY_TURNS = 8;
+  const MAX_HISTORY_CHARS = 2000; // what the API keeps of each; long answers pushed the request over its size limit
 
   let messages = []; // {role: 'system'|'user'|'assistant', content}
   let booted = false;
@@ -187,8 +188,10 @@
   /* ============ WORKER CHAT ============ */
   // Resolves to the answer text. onStage is called once per finished pipeline step
   // when the API streams them; an API that answers in one piece simply never calls it.
-  async function askWorker(history, onStage) {
+  // onFail is called when the text returned is an error message, not an answer.
+  async function askWorker(history, onStage, onFail) {
     if (!API_URL) {
+      onFail();
       return "The assistant isn't available right now. The profile on this page has everything, or email afonso.teodoro91@gmail.com.";
     }
     const last = history[history.length - 1];
@@ -197,7 +200,7 @@
       .slice(0, -1)
       .filter((m) => m.role === "user" || m.role === "assistant")
       .slice(-MAX_HISTORY_TURNS)
-      .map((m) => ({ role: m.role, content: m.content }));
+      .map((m) => ({ role: m.role, content: m.content.slice(0, MAX_HISTORY_CHARS) }));
     try {
       const res = await fetch(API_URL.replace(/\/$/, "") + "/api/chat", {
         method: "POST",
@@ -206,9 +209,11 @@
         signal: AbortSignal.timeout(45000),
       });
       if (res.status === 429) {
+        onFail();
         return "That's a lot of questions in a short time. Give it a minute, or email afonso.teodoro91@gmail.com.";
       }
       if (res.status === 400) {
+        onFail();
         const data = await res.json().catch(() => ({}));
         return data.error || "I couldn't process that question. Try rephrasing it.";
       }
@@ -238,6 +243,7 @@
       return answer;
     } catch (e) {
       console.error(e);
+      onFail();
       return "I couldn't reach the assistant. Try again in a moment, or email afonso.teodoro91@gmail.com.";
     }
   }
@@ -369,17 +375,20 @@
     showPipeline();
 
     const run = { ms: 0, sources: [], model: "" };
+    let failed = false;
     const reply = await askWorker(messages, (ev) => {
       markStage(ev);
       run.ms += ev.ms || 0;
       if (ev.sources) run.sources = ev.sources;
       if (ev.model) run.model = ev.model;
       if (ev.stage === "generate") run.done = true;
-    });
+    }, () => { failed = true; });
     clearTyping();
     const answerEl = addMessage({ role: "assistant", content: reply });
     if (run.done) addSourcesLine(run);
-    messages.push({ role: "assistant", content: reply });
+    // A failed question is not part of the conversation the next one builds on.
+    if (failed) messages.pop();
+    else messages.push({ role: "assistant", content: reply });
     addSuggestions();
     requestAnimationFrame(() => {
       // .term-scroll is position:relative, so offsetTop is already relative to it.

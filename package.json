@@ -8,7 +8,7 @@
     "build": "node -e \"require('fs').rmSync('out',{recursive:true,force:true});require('fs').cpSync('public','out',{recursive:true});require('fs').writeFileSync('out/.nojekyll','');require('fs').copyFileSync('out/Afonso_Teodoro_CV.pdf','out/cv_afonso.pdf')\" && pnpm run config",
     "export": "pnpm run build",
     "serve": "npx -y serve out",
-    "test": "node --test tests/site.test.mjs",
+    "test": "node --test tests/*.test.mjs",
     "dev:api": "cd api && npm run dev",
     "dev:all": "npx -y concurrently -n site,api -c cyan,yellow \"pnpm run build && pnpm run serve\" \"cd api && npm run dev\""
   },

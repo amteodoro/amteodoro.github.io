@@ -51,7 +51,7 @@ async function visit(t, { width = 1280, height = 900, path = "/", answer = "", o
       if (url.pathname === "/health") return online ? route.fulfill({ status: 200, headers, body: "ok" }) : route.abort();
       if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers });
       asked.push(route.request().postDataJSON());
-      const events = [{ stage: "embed", ms: 3 }, { stage: "retrieve", ms: 1 }, { stage: "generate", ms: 900 }, { answer }];
+      const events = [{ stage: "embed", ms: 3 }, { stage: "retrieve", ms: 1 }, { stage: "generate", ms: 900 }, { answer: typeof answer === "function" ? answer(asked.length) : answer }];
       return route.fulfill({ status: 200, headers, contentType: "application/x-ndjson", body: events.map((e) => JSON.stringify(e)).join("\n") });
     },
   );
@@ -131,6 +131,21 @@ test("HTML in an answer is shown as text", async (t) => {
   await page.locator(".msg.assist", { hasText: "done" }).waitFor();
   assert.equal(await page.locator(".msg.assist img").count(), 0);
   assert.equal(await page.evaluate(() => window.hacked), undefined);
+});
+
+test("a failed question is not sent along as conversation, and long answers are cut", async (t) => {
+  const { page, asked } = await visit(t, { path: "/#ask", answer: (n) => (n === 1 ? "" : `Answer ${n} ` + "x".repeat(5000)) });
+  await page.locator(".sug").first().waitFor();
+  const ask = async (q, reply) => {
+    await page.fill("#term-input", q);
+    await page.click("#term-send");
+    await page.locator(".msg.assist", { hasText: reply }).waitFor();
+  };
+  await ask("one", "couldn't reach the assistant");
+  await ask("two", "Answer 2");
+  await ask("three", "Answer 3");
+  assert.deepEqual(asked[1].history, []);
+  assert.deepEqual(asked[2].history.map((m) => [m.role, m.content.length]), [["user", 3], ["assistant", 2000]]);
 });
 
 test("the page still works when the chat API is down", async (t) => {
