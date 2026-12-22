@@ -1,0 +1,38 @@
+name: Site tests
+
+on:
+  pull_request:
+    paths:
+      - "public/**"
+      - "tests/**"
+      - "package.json"
+      - ".github/workflows/test.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-package-lock --no-audit --no-fund
+          npx playwright install --with-deps --only-shell chromium
+
+      - name: Run the browser tests
+        run: npm test
