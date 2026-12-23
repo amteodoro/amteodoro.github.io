@@ -94,6 +94,10 @@ for (const width of [320, 390, 1280]) {
     const { page, errors, asked } = await visit(t, { width, path: "/#ask", answer: "He works on **vision**.\n- See https://nomly.xyz." });
     await page.locator(".sug").first().waitFor();
     assert.deepEqual(await stickingOut(page), []);
+    const note = page.locator("#term-note");
+    assert.match(await note.textContent(), /AI service.*personal details/);
+    assert.ok(await note.isVisible());
+    assert.equal(await page.locator("#term-input").getAttribute("aria-describedby"), "term-note");
     await page.fill("#term-input", "What does he do?");
     await page.click("#term-send");
     const link = page.locator(".msg.assist a", { hasText: "nomly.xyz" });
