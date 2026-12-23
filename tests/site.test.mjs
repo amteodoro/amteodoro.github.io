@@ -33,7 +33,7 @@ after(async () => {
 });
 
 /** A fresh visitor. `errors` collects uncaught errors, console errors and missing files. */
-async function visit(t, { width = 1280, height = 900, path = "/", answer = "", online = true } = {}) {
+async function visit(t, { width = 1280, height = 900, path = "/", answer = "", online = true, health = null } = {}) {
   const context = await browser.newContext({ viewport: { width, height }, reducedMotion: "reduce" });
   t.after(() => context.close());
   const page = await context.newPage();
@@ -44,10 +44,11 @@ async function visit(t, { width = 1280, height = 900, path = "/", answer = "", o
   page.on("response", (r) => r.status() >= 400 && errors.push(`${r.status()} ${r.url()}`));
   await context.route(
     (url) => url.origin !== origin,
-    (route) => {
+    async (route) => {
       const url = new URL(route.request().url());
       if (url.origin !== API) return route.fulfill({ status: 200, contentType: "text/css", body: "" }); // web fonts
       const headers = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*" };
+      if (url.pathname === "/health") await health;
       if (url.pathname === "/health") return online ? route.fulfill({ status: 200, headers, contentType: "application/json", body: JSON.stringify({ ok: online !== "no key" }) }) : route.abort();
       if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers });
       asked.push(route.request().postDataJSON());
@@ -150,6 +151,33 @@ test("a failed question is not sent along as conversation, and long answers are 
   await ask("three", "Answer 3");
   assert.deepEqual(asked[1].history, []);
   assert.deepEqual(asked[2].history.map((m) => [m.role, m.content.length]), [["user", 3], ["assistant", 2000]]);
+});
+
+test("a question asked while the connection check is still running gets its answer", async (t) => {
+  let release;
+  const { page, errors, asked } = await visit(t, { path: "/#ask", answer: "Yes.", health: new Promise((done) => (release = done)) });
+  await page.fill("#term-input", "Is he available?");
+  await page.press("#term-input", "Enter");
+  await page.locator(".msg.assist .body", { hasText: "Yes." }).waitFor();
+  const checked = page.waitForEvent("requestfinished", (r) => r.url().endsWith("/health"));
+  release();
+  await checked;
+  assert.equal(await page.locator(".msg.system").count(), 1);
+  assert.equal(asked.length, 1);
+  assert.deepEqual(errors, []);
+});
+
+test("a question that failed is back in the box, and still suggested", async (t) => {
+  const { page } = await visit(t, { path: "/#ask", answer: (n) => (n === 1 ? "" : "Now it works.") });
+  const first = page.locator(".sug").first();
+  const question = await first.innerText();
+  await first.click();
+  await page.locator(".msg.assist .body", { hasText: "couldn't reach" }).waitFor();
+  assert.equal(await page.inputValue("#term-input"), question);
+  assert.equal(await page.locator(".sug", { hasText: question }).count(), 1);
+  await page.press("#term-input", "Enter");
+  await page.locator(".msg.assist .body", { hasText: "Now it works." }).waitFor();
+  assert.equal(await page.inputValue("#term-input"), "");
 });
 
 test("the page still works when the chat API is down", async (t) => {

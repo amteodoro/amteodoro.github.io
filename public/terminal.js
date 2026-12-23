@@ -160,6 +160,7 @@
     healthCheck.then((ok) => {
       apiOnline = ok;
       setLinkState(ok ? "READY" : "OFFLINE");
+      if (booted) return; // a question was asked before the check came back
       printBootLine(
         ok
           ? "KNOWLEDGE BASE · WORK, PROJECTS, PAPERS .... [ READY ]"
@@ -311,9 +312,11 @@
   }
 
   async function submit(text) {
-    if (!booted || pending) return;
+    if (pending) return;
     const q = (text || "").trim();
     if (!q) return;
+    // On a slow connection the check takes seconds. A question doesn't need its answer.
+    if (!booted) start();
 
     const cmd = q.toLowerCase();
     if (cmd === "help" || cmd === "/help") {
@@ -388,8 +391,12 @@
     const answerEl = addMessage({ role: "assistant", content: reply });
     if (run.done) addSourcesLine(run);
     // A failed question is not part of the conversation the next one builds on.
-    if (failed) messages.pop();
-    else messages.push({ role: "assistant", content: reply });
+    // It goes back in the box, so trying again is one key instead of typing it all.
+    if (failed) {
+      messages.pop();
+      asked.delete(q);
+      input.value = q;
+    } else messages.push({ role: "assistant", content: reply });
     addSuggestions();
     requestAnimationFrame(() => {
       // .term-scroll is position:relative, so offsetTop is already relative to it.
@@ -430,11 +437,12 @@
     if (e.target === form && booted && !pending) input.focus();
   });
 
-  boot(() => {
+  function start() {
     booted = true;
     if (terminalIsVisible() && !coarse) input.focus();
     greeting();
-  });
+  }
+  boot(start);
 
   window.AMT_terminal = {
     focus() {
