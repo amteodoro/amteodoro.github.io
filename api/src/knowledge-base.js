@@ -16,6 +16,11 @@ export const KNOWLEDGE_CHUNKS = [
     },
 
     {
+        id: "identity-languages",
+        category: "about",
+        content: `Languages I speak: Portuguese and fluent English (C2). Nationality: Portuguese, so I am an EU citizen and can work in any EU country without a visa or work permit.`
+    },
+    {
         id: "evidence-why-hire",
         category: "about",
         content: `Why hire me, and the evidence behind it: since 2019 I have shipped production machine learning for insurance operations. I helped build a document-understanding pipeline that processes around 150,000 invoices a month, with 70%+ of reimbursements settled without human review. For a vehicle-damage detection system used in underwriting and fraud prevention, I trained the detection models and built the annotation platform and the inference service. In a call-centre pilot I fine-tuned Whisper for domain-specific speech-to-text. On my own I designed, built and shipped Shinkachi (an explainable value-investing research app with a tool-calling LLM agent), Nomly (a gluten-free safety app that uses AI to read ingredient labels) and a satellite fire-detection service. My PhD at IST (19/20) won the IBM Scientific Prize 2019, and my research has 400+ citations. That track record of research depth plus shipped production systems is what I bring to a senior, lead or founding AI role.`
@@ -138,7 +143,7 @@ export const KNOWLEDGE_CHUNKS = [
     {
         id: "project-nomly",
         category: "projects",
-        content: `Nomly is one of my featured projects — an AI companion for safer gluten-free living, aimed at people with celiac disease. I built it from first-hand experience: celiac disease is part of daily life at home, and finding safe products and restaurants was a constant struggle. It lets you scan product barcodes for gluten safety, find certified and community-listed gluten-free restaurants in 30+ countries, keep a shelf of saved products (and check them for recipe changes), share field notes with the community, and use a travel mode that switches to a destination country with a local-language restaurant phrase and the local coeliac association. When a barcode is not in the database, you can photograph the ingredient label and an AI model reads it, flagging hidden gluten sources such as barley malt, rye, or wheat starch; you can also turn on screening for soy, eggs, nuts, or dairy. Nomly is built in React and runs in the browser; it can be installed to the home screen like an app (there is no App Store listing). It is available at https://www.nomly.xyz.`
+        content: `Nomly is one of my featured projects — an AI companion for safer gluten-free living, aimed at people with celiac disease. I built it from first-hand experience: celiac disease is part of daily life at home, and finding safe products and restaurants was a constant struggle. It lets you scan product barcodes for gluten safety, find certified and community-listed gluten-free restaurants in 30+ countries, keep a shelf of saved products (and check them for recipe changes), share field notes with the community, and use a travel mode that switches to a destination country with a local-language restaurant phrase and the local coeliac association. When a barcode is not in the database, you can photograph the ingredient label and an AI model reads it, flagging hidden gluten sources such as barley malt, rye, or wheat starch; you can also turn on screening for dairy, eggs, fish, nuts, shellfish, or soy. Nomly is built in React and runs in the browser; it can be installed to the home screen like an app (there is no App Store listing). It is available at https://www.nomly.xyz.`
     },
     {
         id: "project-fire",

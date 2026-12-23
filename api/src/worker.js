@@ -144,10 +144,29 @@ async function embedQuery(query, apiKey) {
 
 // ── Keyword retrieval: half of the hybrid ranking, and the whole of it when the embedding service is down ──
 const STOPWORDS = new Set('the and for are you your with what was from that this have has had about can did does how who why when where which will would into out any tell more than then them they their our not but his her its also been were being use used using'.split(' '));
+// Short words that carry the question ("Where is his CV?"); other two-letter words are noise.
+const SHORT_TERMS = new Set(['cv', 'ai', 'ml']);
+// "Técnico" and "Tecnico" are one word; without this the accent split it in two.
+const plain = (text) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 function tokens(text) {
-    return (text.toLowerCase().match(/[a-z0-9][a-z0-9+#.-]*[a-z0-9+#]|[a-z0-9]{3,}/g) || [])
-        .filter(t => t.length >= 3 && !STOPWORDS.has(t));
+    return (plain(text).match(/[a-z0-9][a-z0-9+#.-]*[a-z0-9+#]|[a-z0-9]{3,}/g) || [])
+        .filter(t => (t.length >= 3 || SHORT_TERMS.has(t)) && !STOPWORDS.has(t));
 }
+// Words visitors use for a topic, and the word in the ids of the notes about it.
+// The notes say "Instituto Superior Técnico" and "I have not held a people-manager
+// title", so "Where did he study?" and "Has he managed people?" matched nothing.
+const TOPICS = Object.fromEntries(Object.entries({
+    edu: 'study studied studies education degree degrees university college school graduate graduated estudou estudos educacao formacao universidade',
+    msc: 'master masters mestrado', phd: 'doctorate doutoramento',
+    award: 'awards prize prizes honours honors premio premios', pub: 'publications published papers paper articles publicacoes artigos',
+    hobbies: 'hobby fun free-time interests', cv: 'resume curriculum curriculo',
+    availability: 'available start relocate relocation relocating remotely salary compensation disponivel',
+    logistics: 'rate rates charge charges cost costs price pricing fee fees', leadership: 'led leads leading leader manage managed manages management managing manager teams',
+    consulting: 'consultant freelance freelancer freelancing contractor', employment: 'jobs full-time permanent emprego',
+    languages: 'linguas idiomas lingua speaks english ingles', nationality: 'visto cidadania nacionalidade citizenship passport visas permits',
+    cofounder: 'startup startups founder founding', project: 'built build builds projects projetos projectos', fire: 'wildfire wildfires incendios',
+    inesc: 'intern internship internships estagio', llm: 'fine-tuning fine-tune finetuning', exp: 'job experiencia trabalho trabalha', contact: 'reach contacto',
+}).flatMap(([topic, words]) => words.split(' ').map(w => [w, topic])));
 let KEYWORD_INDEX = null;
 function retrieveByKeywords(query, topK = 5) {
     if (!KEYWORD_INDEX) {
@@ -157,7 +176,8 @@ function retrieveByKeywords(query, topK = 5) {
         KEYWORD_INDEX = { docs, df };
     }
     const { docs, df } = KEYWORD_INDEX;
-    const q = [...new Set(tokens(query))];
+    const asked = tokens(query);
+    const q = [...new Set([...asked, ...asked.flatMap(t => TOPICS[t] || [])])];
     const scored = EMBEDDINGS.map((chunk, i) => {
         let score = 0;
         const idTokens = chunk.id.split('-');
@@ -186,6 +206,19 @@ function sanitizeHistory(history) {
         .filter(m => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
         .slice(-MAX_HISTORY_MESSAGES)
         .map(m => ({ role: m.role, content: m.content.slice(0, MAX_HISTORY_CHARS) }));
+}
+
+// ── What to search the notes for ───────────────────────────────
+// "What stack does it use?" says nothing about Nomly on its own, so the notes on
+// Nomly were not retrieved and the model had nothing to answer from. A question
+// that points back is searched together with the questions it points back to.
+// "He" and "his" are Afonso and need no earlier question.
+const POINTS_BACK = /\b(?:it|its|that|this|those|these|they|them|their|there|ones?|same|former|latter|more|else)\b|^\s*(?:and|but|so|why|how so|what about|how about)\b/i;
+function searchText(question, history) {
+    const parts = [question];
+    const earlier = history.filter(m => m.role === 'user').map(m => m.content.slice(0, MAX_QUESTION_CHARS));
+    while (earlier.length && parts.length < 3 && POINTS_BACK.test(parts[0])) parts.unshift(earlier.pop());
+    return parts.join('\n');
 }
 
 // ── Generate answer via OpenRouter LLM ─────────────────────────
@@ -253,7 +286,7 @@ function corsHeaders(origin, env) {
         'http://localhost:3001',
     ];
 
-    const isAllowed = allowed.includes(origin) || origin?.startsWith('http://localhost');
+    const isAllowed = allowed.includes(origin) || /^http:\/\/localhost(:\d+)?$/.test(origin);
 
     return {
         'Access-Control-Allow-Origin': isAllowed ? origin : allowed[0],
@@ -343,17 +376,18 @@ export default {
 
             const q = question.trim();
             const safeHistory = sanitizeHistory(history);
+            const search = searchText(q, safeHistory);
 
             // The three pipeline steps, reporting each one as it finishes.
             const run = async (report) => {
                 let t = Date.now();
-                const queryEmbedding = await embedQuery(q, apiKey);
+                const queryEmbedding = await embedQuery(search, apiKey);
                 await report({ stage: 'embed', ms: Date.now() - t, ...(queryEmbedding ? {} : { fallback: 'keywords' }) });
 
                 t = Date.now();
                 const topChunks = queryEmbedding
-                    ? retrieveHybrid(q, queryEmbedding, 6)
-                    : retrieveByKeywords(q, 6);
+                    ? retrieveHybrid(search, queryEmbedding, 6)
+                    : retrieveByKeywords(search, 6);
                 const sources = describeSources(topChunks);
                 await report({ stage: 'retrieve', ms: Date.now() - t, used: topChunks.length, total: EMBEDDINGS.length, sources });
 
