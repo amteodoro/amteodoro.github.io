@@ -58,6 +58,13 @@ test('the model still gets the question as it was asked', async () => {
   assert.equal(sent.messages.length, 4);
 });
 
+test('the prompt never calls the notes "context", because the model repeats it to visitors', async () => {
+  const [system] = (await ask('What is Shinkachi?')).sent.messages;
+  const rules = system.content.split("\nAFONSO'S NOTES:\n")[0];
+  assert.notEqual(rules, system.content, 'the notes follow the rules');
+  assert.doesNotMatch(rules, /context/i);
+});
+
 test('short and accented words find their notes', async () => {
   assert.equal((await ask('Where is the CV?')).ids[0], 'cv-pointer');
   assert.deepEqual((await ask('Instituto Superior Tecnico')).ids, (await ask('Instituto Superior Técnico')).ids);
