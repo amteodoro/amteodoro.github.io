@@ -48,7 +48,7 @@ async function visit(t, { width = 1280, height = 900, path = "/", answer = "", o
       const url = new URL(route.request().url());
       if (url.origin !== API) return route.fulfill({ status: 200, contentType: "text/css", body: "" }); // web fonts
       const headers = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*" };
-      if (url.pathname === "/health") return online ? route.fulfill({ status: 200, headers, body: "ok" }) : route.abort();
+      if (url.pathname === "/health") return online ? route.fulfill({ status: 200, headers, contentType: "application/json", body: JSON.stringify({ ok: online !== "no key" }) }) : route.abort();
       if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers });
       asked.push(route.request().postDataJSON());
       const events = [{ stage: "embed", ms: 3 }, { stage: "retrieve", ms: 1 }, { stage: "generate", ms: 900 }, { answer: typeof answer === "function" ? answer(asked.length) : answer }];
@@ -152,6 +152,11 @@ test("the page still works when the chat API is down", async (t) => {
   const { page } = await visit(t, { path: "/#ask", online: false });
   await page.locator(".boot-line", { hasText: "OFFLINE" }).waitFor();
   assert.ok(await page.locator("#exp-axis > *").count());
+});
+
+test("the chat says OFFLINE when the API is up but has no key to answer with", async (t) => {
+  const { page } = await visit(t, { path: "/#ask", online: "no key" });
+  await page.locator(".boot-line", { hasText: "OFFLINE" }).waitFor();
 });
 
 test("links go somewhere", async (t) => {

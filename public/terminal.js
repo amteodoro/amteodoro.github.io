@@ -152,7 +152,8 @@
   const healthCheck = !API_URL
     ? Promise.resolve(false)
     : fetch(API_URL.replace(/\/$/, "") + "/health", { signal: AbortSignal.timeout(5000) })
-        .then((r) => r.ok)
+        .then((r) => r.json())
+        .then((d) => d.ok === true) // false when the worker has no API key
         .catch(() => false);
 
   function boot(onDone) {
