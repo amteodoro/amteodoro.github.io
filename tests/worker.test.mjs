@@ -7,10 +7,12 @@ import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 
 // Wrangler bundles the plain JSON import; Node only takes one with an attribute.
+// The notes come from knowledge-base.js: their vectors are only rebuilt after a merge.
+const { KNOWLEDGE_CHUNKS } = await import('../api/src/knowledge-base.js');
 registerHooks({
   load: (url, ctx, next) =>
     url.endsWith('.json')
-      ? { format: 'module', source: 'export default ' + readFileSync(new URL(url), 'utf8'), shortCircuit: true }
+      ? { format: 'module', source: 'export default ' + (url.endsWith('/embeddings.json') ? JSON.stringify(KNOWLEDGE_CHUNKS) : readFileSync(new URL(url), 'utf8')), shortCircuit: true }
       : next(url, ctx),
 });
 const { default: worker } = await import('../api/src/worker.js');
@@ -71,6 +73,8 @@ test('only this site and localhost may read answers from a browser', async () =>
 test('everyday words find the notes that use other words', async () => {
   const find = {
     'edu-phd': ['Where did he study?', 'What is his education?', 'Onde estudou?'],
+    'identity-languages': ['Does he speak English?', 'What is his nationality?', 'Does he need a visa?', 'Does he need a work permit?', 'Is he an EU citizen?', 'Que línguas fala?'],
+    'skills-languages': ['Which programming languages does he use?'],
     'edu-msc': ["Does he have a master's?"],
     'award-ibm': ['Any awards?', 'What prizes has he won?'],
     'hobbies-coding': ['Any hobby?'],

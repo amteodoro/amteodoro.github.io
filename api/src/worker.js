@@ -163,6 +163,7 @@ const TOPICS = Object.fromEntries(Object.entries({
     availability: 'available start relocate relocation relocating remotely salary compensation disponivel',
     logistics: 'rate rates charge charges cost costs price pricing fee fees', leadership: 'led leads leading leader manage managed manages management managing manager teams',
     consulting: 'consultant freelance freelancer freelancing contractor', employment: 'jobs full-time permanent emprego',
+    languages: 'linguas idiomas lingua speaks english ingles', nationality: 'visto cidadania nacionalidade citizenship passport visas permits',
     cofounder: 'startup startups founder founding', project: 'built build builds projects projetos projectos', fire: 'wildfire wildfires incendios',
     inesc: 'intern internship internships estagio', llm: 'fine-tuning fine-tune finetuning', exp: 'job experiencia trabalho trabalha', contact: 'reach contacto',
 }).flatMap(([topic, words]) => words.split(' ').map(w => [w, topic])));
