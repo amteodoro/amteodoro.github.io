@@ -252,10 +252,10 @@
   </defs>
   <rect width="400" height="300" fill="url(#g-verdict)"/>
 
-  <!-- TICKER -->
+  <!-- TICKER: no real company, the marker below walks through every verdict -->
   <g transform="translate(22,98)">
     <rect width="70" height="44" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5"/>
-    <text x="8" y="34" font-family="JetBrains Mono" font-size="15" font-weight="700" fill="var(--ink)">AAPL</text>
+    <text x="8" y="34" font-family="JetBrains Mono" font-size="15" font-weight="700" fill="var(--ink)">TICKER</text>
   </g>
   <g stroke="var(--ink)" stroke-width="1.25" fill="none">
     <line x1="92" y1="120" x2="110" y2="120"/>
