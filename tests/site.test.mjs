@@ -209,3 +209,13 @@ test("links go somewhere", async (t) => {
     }
   }
 });
+
+test("the page for wrong addresses fits a phone and leads home", async (t) => {
+  const page = await browser.newPage({ viewport: { width: 320, height: 640 } });
+  t.after(() => page.close());
+  await page.route((url) => url.origin !== origin, (route) => route.fulfill({ status: 200, contentType: "text/css", body: "" })); // web fonts
+  await page.goto(`${origin}/404.html`);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+  await page.getByRole("link", { name: "Go to the home page" }).click();
+  assert.equal(new URL(page.url()).pathname, "/");
+});
