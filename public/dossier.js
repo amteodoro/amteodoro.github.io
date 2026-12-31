@@ -279,7 +279,7 @@
     <g font-family="JetBrains Mono" font-size="13.5" font-weight="700" letter-spacing="0.5">
       <text x="14" y="41" fill="var(--ink)">BUY</text>
       <text x="14" y="69" fill="var(--ink)">WATCH</text>
-      <text x="14" y="97" fill="var(--ink)">AVOID</text>
+      <text x="14" y="97" fill="var(--ink)">SKIP</text>
     </g>
   </g>
 
